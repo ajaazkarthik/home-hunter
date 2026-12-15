@@ -4,6 +4,7 @@ from urllib.parse import urlencode
 import visuals as V
 import sold as S
 import fair_value as FV
+import negotiate as NG
 import control_centre as cc
 def E(x):return html.escape(str(x if x is not None else ''),quote=True)
 def field(r,label):return next((str(v) for k,v in r['data'] if k==label),'')
@@ -66,7 +67,7 @@ def card(A,r,notes=0,pick=False):
  cut=f'<span class="cut">↓ {p:.0f}% cut</span>' if isinstance(p,(int,float)) and p>=.5 else f'<span class="cut up">↑ {-p:.0f}%</span>' if isinstance(p,(int,float)) and p<=-.5 else ''
  return ('<article class="home"><header><span class="rank">'+E(A.badge(r))+'</span><div><h2><a href="'+link+'">'+E(sub or street)+'</a></h2><p>'+E(street if sub else '')+'</p></div></header>'
   '<div class="money"><strong>'+E(span(r))+'</strong>'+cut+'</div><p class="beds"><b>'+E(b[0])+'</b> bed <b>'+E(b[1])+'</b> bath <b>'+E(b[2])+'</b> car <span>'+E(str(r.get('t') or '').title())+'</span></p>'
-  +S.line(A,r)+rows(r)+''.join('<p class="flag">'+E(a)+'</p>' for a in alerts(r))+(f'<p class="flag note">{notes} open note{"s" if notes>1 else ""}</p>' if notes else '')
+  +NG.line(A,r)+S.line(A,r)+rows(r)+''.join('<p class="flag">'+E(a)+'</p>' for a in alerts(r))+(f'<p class="flag note">{notes} open note{"s" if notes>1 else ""}</p>' if notes else '')
   +('<p class="say">'+E(verdict(r))+'</p>' if verdict(r) else '')+('<label class="pick"><input type="checkbox" name="key" form="cmp" value="'+E(r['_key'])+'"> Compare</label>' if pick else '')+'</article>')
 def scatter(A,rr):
  pts=[r for r in rr if r['g'] in('House','Townhouse') and r['trip'] is not None and r['hi']]

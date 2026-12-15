@@ -13,6 +13,7 @@ import visuals as V
 import presentation as P
 import glance as G
 import outlook as OL
+import negotiate as NG
 import homes_map as HM
 cc.init(sys.modules[__name__])
 HERE=Path(__file__).resolve().parent
@@ -169,7 +170,7 @@ def detail(k,token,saved=False):
   for name,label in [('plus','Pros'),('minus','Cons'),('verdict','My view')]:out.append('<div class="judgment"><strong>'+label+'</strong><p>'+esc(z[name])+'</p></div>')
   out.append('</section>')
  else:out.append('<section class="panel"><h2>Recommendation status</h2><p>'+esc(TITLES.get(r['g'],r['g']))+'. No individual LLM assessment is available. '+esc(r.get('warn'))+'</p></section>')
- out.append(HM.mini(sys.modules[__name__],r));out.append(G.FV.panel(sys.modules[__name__],r));out.append(OL.panel(sys.modules[__name__],r));out.append(G.S.panel(sys.modules[__name__],r))
+ out.append(HM.mini(sys.modules[__name__],r));out.append(G.FV.panel(sys.modules[__name__],r));out.append(NG.panel(sys.modules[__name__],r));out.append(OL.panel(sys.modules[__name__],r));out.append(G.S.panel(sys.modules[__name__],r))
  h=r['_history'];out.append('<section class="panel visual-panel"><div class="row"><h2>Asking-price history</h2>'+V.change(h.get('net_pct'))+'</div>'+V.history(h.get('events',[]))+V.legend()+'<details><summary>Recorded price events</summary>'+cc.history_table(h.get('events',[]))+'</details></section>')
  out.append('<section class="panel"><h2>Property facts</h2><dl class="facts">')
  facts=c.get('facts') if current else None

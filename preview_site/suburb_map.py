@@ -1,8 +1,9 @@
 """Private, locally rendered Sydney geography with clickable suburb markers."""
+import os
 from pathlib import Path
 import json,math,collections
 from urllib.parse import urlencode
-ROOT=Path('/Users/priya/Projects/NSW_First_Home_Hunter')
+ROOT=Path(os.environ.get('HOME_HUNTER_ROOT') or next((p for p in (Path(__file__).resolve().parent.parent,) if (p/'data').is_dir()),Path.home()/'Projects/NSW_First_Home_Hunter'))
 HERE=Path(__file__).resolve().parent
 W,H=1040,790
 WEST,EAST,SOUTH,NORTH=150.38,151.33,-34.19,-33.48

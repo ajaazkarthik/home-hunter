@@ -6,6 +6,7 @@ Three kinds of evidence, each moved to today's prices with a repeat-sales index 
 Comparable sales are adjusted for recorded land, bedrooms, bathrooms and parking where both sides are known.
 Weights and confidence come from a test on past sales of homes with known layouts, using only earlier sales."""
 import collections,datetime as dt,json,math,re,sqlite3,statistics as stat
+import hazard as HZ
 from pathlib import Path
 import numpy as np
 HERE=Path(__file__).parent
@@ -215,7 +216,7 @@ def panel(A,r):
  b+=f"<p><strong>Likely range:</strong> {M(z['low'])} to {M(z['high'])}. <strong>Confidence: {z['conf']}.</strong> {why}</p>"
  lab={'own':'This home’s own last sale, moved to today’s prices','site':('Sales in this complex' if z['strata'] else 'Similar homes on this street'),'area':'Similar homes in the suburb'}
  b+='<ul class="evidence">'+''.join(f"<li><span>{lab[n]}"+(f" ({e['n']} sale{'s' if e['n']!=1 else ''})" if n!='own' else '')+f"</span><strong>{M(e['v'])}</strong></li>" for n,e in z['ev'].items())+'</ul>'
- if 'flood' in (r.get('warn') or '').lower() or 'drainage' in (r.get('warn') or '').lower():b+='<p class="note"><strong>Flood or drainage is flagged for this home.</strong> That can lower the true value, and the estimate does not include it.</p>'
+ if {'flood','document'}&HZ.holds(r):b+='<p class="note"><strong>Flood or drainage is flagged for this home.</strong> That can lower the true value, and the estimate does not include it.</p>'
  b+='<h3>Sales we compared</h3><div class="table-scroll"><table><thead><tr><th>Address</th><th>Sold</th><th>Price</th><th>Bed / bath / car</th><th>Land</th><th>Worth today, matched to this home</th></tr></thead><tbody>'
  b+=f"<tr class=\"me\"><td><strong>This home</strong></td><td>For sale</td><td>{M(sum(ask)/len(ask)) if ask else '–'}</td><td>{layout(z['lay'])}</td><td>{format(z['area'],'.0f')+' m²' if z['area'] else '–'}</td><td><strong>{M(z['est'])}</strong></td></tr>"
  tag={'own':'this home, last sale','site':'same complex' if z['strata'] else 'same street','area':'same suburb'}

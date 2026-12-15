@@ -24,4 +24,4 @@ class X(unittest.TestCase):
   V.add_finding(s.A,R,'Flood','hold','195','<b>x</b>','<script>');h=V.contract(s.A,R,'t');s.assertIn('&lt;b&gt;x',h);s.assertNotIn('<script>',h)
   for a in(('Moon','hold','1','x'),('Flood','bad','1','x'),('Flood','hold','','x'),('Flood','hold','1',' ')):
    with s.assertRaises(ValueError):V.add_finding(s.A,R,*a)
-unittest.main()
+if __name__=='__main__':unittest.main()

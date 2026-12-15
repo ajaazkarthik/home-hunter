@@ -64,3 +64,5 @@ body{background:#eef3f5;color:#19313b}.brand{color:#164f4a}.stat{border-top:3px 
 @media(max-width:620px){.offers{grid-template-columns:1fr;gap:8px}.offers>div{padding:10px 14px}}
 .press{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.82em;font-weight:700;background:#e9eef0;color:#40545b}.press.high{background:#dff3e6;color:#0b5a34}.press.some{background:#fdf0d8;color:#744600}.signs small{color:#4c6068}
 .addev{margin:14px 0 4px}.addev summary{cursor:pointer;font-weight:700;color:#1b5e7d}.addev form{margin-top:12px}.finding{padding:10px 0 10px 14px;border-left:4px solid #b9c8cd;margin:10px 0}.finding.f-hold{border-color:#b3313c}.finding.f-check{border-color:#a86505}.finding.f-ok{border-color:#15803d}.finding h4{margin:0 0 4px;font-size:17px}.finding h4 small{font-weight:400;color:#4c6068}.finding p{margin:0}.finding blockquote{margin:8px 0 0;font-size:14px;color:#4c6068}
+.offer small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:#4c6068}.offer.none{color:#40545b}
+@media(min-width:621px){.glance{grid-template-columns:repeat(4,minmax(0,1fr))}}

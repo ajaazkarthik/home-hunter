@@ -19,10 +19,14 @@ def auction_day(text,seen):
  y=seen.year+(1 if MON[m[2]]<seen.month-6 else 0)
  try:return dt.date(y,MON[m[2]],int(m[1]))
  except ValueError:return None
+def named_day(obs):
+ """Latest auction date named by the saved adverts."""
+ day=None
+ for s,_,a in obs:day=auction_day(a,s) or day
+ return day
 def passed(obs):
  """(auction date, last seen) when the home was still advertised, and not under offer, after its auction day."""
- day=None
- for s,b,a in obs:day=auction_day(a,s) or day
+ day=named_day(obs)
  if not day or not obs:return None
  last,banner,_=obs[-1]
  return (day,last) if last>day and 'under offer' not in banner.lower() else None

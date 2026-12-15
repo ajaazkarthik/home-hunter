@@ -83,7 +83,7 @@ def total_of(text):
     m = re.search(r'Showing\s+\d+\s*[–-]\s*\d+\s+of\s+([\d,]+)\s+propert', text)
     if m:
         return int(m.group(1).replace(',', ''))
-    if re.search(r'No exact matches|0 properties|no properties', text, re.I):
+    if re.search(r'No exact matches|(?<![\d,.])0 properties|\bno properties', text, re.I):
         return 0
     return None
 

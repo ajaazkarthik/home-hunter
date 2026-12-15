@@ -63,3 +63,11 @@ def link_key(url):
         if match:
             return host + '/' + match[1]
     return urlunsplit(('https', host, parts.path.rstrip('/'), parts.query, ''))
+
+def script_json(value):
+    """JSON that is safe inside a <script> block. Listing text cannot close the tag or start a comment."""
+    import json
+    out = json.dumps(value, ensure_ascii=False, separators=(',', ':'))
+    for a, b in (('<', '\\u003c'), ('>', '\\u003e'), ('&', '\\u0026'), ('\u2028', '\\u2028'), ('\u2029', '\\u2029')):
+        out = out.replace(a, b)
+    return out

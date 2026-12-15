@@ -76,6 +76,12 @@ def query_dwelling(address):
  if r.get("verification","").startswith("ADDRESS_POINT_MATCHED"):
   return {**r,"address":address,"verification":"ADDRESS_POINT_MATCHED_BUILDING_ONLY","building_reference_address":base,"cadastre_parcels":[],"claim_level":"BUILDING ADDRESS POINT ONLY — INDIVIDUAL DWELLING LOT AND TITLE NOT VERIFIED"}
  return {"address":address,"verification":"ADDRESS_MISSING_OR_AMBIGUOUS","building_reference_address":base,"claim_level":"NO BUILDING ADDRESS MATCH"}
+def keep_good(old,new):
+ """A failed re-check never replaces a matched record. It is noted beside it instead."""
+ matched=lambda x:str((x or {}).get("verification","")).startswith("ADDRESS_POINT_MATCHED")
+ if matched(old) and not matched(new):
+  return {**old,"last_failed_recheck":{k:new.get(k) for k in ("verification","error","queried_on") if new.get(k)}}
+ return new
 def run(addresses,rate=0.65):
  # Preserve previous individually retrieved evidence; never discard seven previously
  # checked lots when only four additional candidates are requested.
@@ -85,9 +91,7 @@ def run(addresses,rate=0.65):
   try:r=query_dwelling(address)
   except Exception as e:r={"address":address,"verification":"ERROR_NO_CADASTRE_CLAIM","error":str(e)[:260],"claim_level":"NO_OFFICIAL_PARCEL_CONFIRMED"}
   r["queried_on"]=nsw_now()
-  if r["verification"]=="ERROR_NO_CADASTRE_CLAIM" and address.casefold() in existing:
-   r["last_successful_record"]=existing[address.casefold()].get("verification")
-  existing[address.casefold()]=r
+  existing[address.casefold()]=keep_good(existing.get(address.casefold()),r)
   print("PARCEL",r["verification"],address,r.get("cadastre_parcels",[{}])[0].get("lotidstring","") if r.get("cadastre_parcels") else "")
   time.sleep(rate)
  package={"checked_on":nsw_now(),"source_owner":"NSW Government Spatial Services",

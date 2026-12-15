@@ -21,4 +21,4 @@ class T(unittest.TestCase):
   u=dict(index_quarter=[2026,3],house=-.06,strata=-.031);q=2026*4+2
   I={0:(q-1,np.array([0,.1]),5),1:(q,np.array([0,.1]),5)};R=F.bring_forward(I,u)
   s.assertAlmostEqual(R[0][1][-1]-.1,math.log(.94));s.assertEqual(len(R[1][1]),2)
-unittest.main()
+if __name__=='__main__':unittest.main()

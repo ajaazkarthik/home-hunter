@@ -1,0 +1,49 @@
+{
+ "type_policies": {
+  "house": {
+   "cap": 1000000,
+   "journey_minutes_each_way": 90,
+   "preference_rank": 1,
+   "enabled": true,
+   "min_layout": [
+    3,
+    1,
+    1
+   ],
+   "construction_year_min": 1996,
+   "construction_age_mode": "PREFERENCE_NOT_REJECTION"
+  },
+  "townhouse": {
+   "cap": 1000000,
+   "journey_minutes_each_way": 60,
+   "preference_rank": 2,
+   "enabled": true,
+   "min_layout": [
+    3,
+    1,
+    1
+   ],
+   "construction_year_min": null
+  },
+  "apartment": {
+   "cap": 800000,
+   "journey_minutes_each_way": 30,
+   "preference_rank": 3,
+   "enabled": false,
+   "min_layout": [
+    3,
+    2,
+    1
+   ],
+   "construction_year_min": null
+  }
+ },
+ "active_dwelling_types": [
+  "house",
+  "townhouse"
+ ],
+ "max_purchase_price_aud": 1000000,
+ "preferred_budget_aud": 800000,
+ "priced_auctions_included": true,
+ "require_current_numeric_guide": true
+}

@@ -17,4 +17,4 @@ class X(unittest.TestCase):
  def test_result_strength_depends_on_backing(s):
   f=lambda **k:S.rate(home(),5,False,**k)['points'];P=dict(B,source='published')
   s.assertEqual((f(auc=AU),f(result=B),f(result=B,auc=AU),f(result=P)),(1,1.5,3,3));s.assertEqual(f(result=dict(B,outcome='sold'),auc=AU),0)
-unittest.main()
+if __name__=='__main__':unittest.main()

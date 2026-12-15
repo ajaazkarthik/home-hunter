@@ -1,7 +1,7 @@
 """Allowlisted launchd calendar editor, backed up and verified before reporting success."""
 import datetime, hashlib, json, os, plistlib, re, subprocess, tempfile, threading
 from pathlib import Path
-ROOT=Path('/Users/priya/Projects/NSW_First_Home_Hunter')
+ROOT=Path(os.environ.get('HOME_HUNTER_ROOT') or next((p for p in (Path(__file__).resolve().parent.parent,) if (p/'data').is_dir()),Path.home()/'Projects/NSW_First_Home_Hunter'))
 HOME=Path.home(); AGENTS=HOME/'Library/LaunchAgents';DOMAIN=f'gui/{os.getuid()}'
 JOBS={
  'search':('com.priya.nsw-home-search-twice-weekly','Main property search',['/opt/homebrew/bin/python3',str(ROOT/'twice_weekly_search.py')]),
@@ -80,6 +80,7 @@ def atomic(p,b):
 def apply(job,time_text,days,digest,confirmed):
  if job not in JOBS or confirmed!='yes':raise ValueError('Explicit confirmation is required.')
  new=build(time_text,days)
+ if os.environ.get('HOME_HUNTER_READ_ONLY')=='1':raise ValueError('This copy is read-only. Schedules cannot be changed here.')
  with LOCK:
   current={k:info(k) for k in JOBS}
   if any(v['state'] not in ('not running','Not loaded') for v in current.values()):raise ValueError('A project job is running. Schedule changes are blocked until it finishes.')

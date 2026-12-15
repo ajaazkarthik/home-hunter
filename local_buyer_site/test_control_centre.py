@@ -29,7 +29,7 @@ class Centre(Website):
   digest=sc.info('search')['digest'];before=sc.actual_calendar('search')
   h={'Content-Type':'application/x-www-form-urlencoded'}
   p=urlencode({'csrf':token,'job':'search','time':'05:20','day':['1','4'],'digest':digest,'confirm':'yes'},doseq=True)
-  s,b,_=self.req('POST','/schedule-change',p,h);self.assertEqual(s,200);self.assertIn('No changes needed',b)
+  s,b,_=self.req('POST','/schedule-change',p,h);self.assertEqual(s,400);self.assertIn('read-only',b)
   self.assertEqual(sc.info('search')['digest'],digest);self.assertEqual(sc.actual_calendar('search'),before)
   s,b,_=self.req('POST','/schedule-change',p.replace(token,'invalid'),h);self.assertEqual(s,403)
 class Schedule(unittest.TestCase):

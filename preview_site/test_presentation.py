@@ -7,7 +7,7 @@ class Presentation(unittest.TestCase):
   self.assertEqual(p.date_text('2026-02-30'),'2026-02-30')
   self.assertEqual(p.html_dates('<a href="/2026-12-15">2026-12-15</a><input value="2026-12-15">'),'<a href="/2026-12-15">15/12/2026</a><input value="2026-12-15">')
  def test_casula(self):
-  root=Path(__file__).resolve().parent.parent
+  import server;root=server.ROOT
   with sqlite3.connect((root/'data/search_twice_weekly/listing_history.sqlite').as_uri()+'?mode=ro',uri=True) as c:
    raw=json.loads(c.execute("select history from monitor_home_decisions where dwelling_key='73 st andrews boulevard casula'").fetchone()[0])['events']
   a=p.buyer_events(raw)

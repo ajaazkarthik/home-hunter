@@ -5,11 +5,13 @@ import visuals as V
 import sold as S
 import fair_value as FV
 import negotiate as NG
+import hazard as HZ
+import evidence as EV
 import control_centre as cc
 def E(x):return html.escape(str(x if x is not None else ''),quote=True)
 def field(r,label):return next((str(v) for k,v in r['data'] if k==label),'')
 WORDS={'good':'Good','ok':'Fair','bad':'Weak','none':'Unknown'}
-SAY={'Price':{'good':'On goal','ok':'Near goal','bad':'Over goal'},'Travel':{'good':'Short','ok':'Medium','bad':'Long'},'Crime':{'good':'Lower','ok':'Mixed','bad':'Higher'},'Schools':{'good':'Above avg','ok':'Near avg','bad':'Below avg'},'Built':{'good':'1996 or newer','bad':'Older'}}
+SAY={'Price':{'good':'On goal','ok':'Near goal','bad':'Over goal'},'Travel':{'good':'Short','ok':'Medium','bad':'Long'},'Crime':{'good':'Lower','ok':'Mixed','bad':'Higher'},'Schools':{'good':'Above avg','ok':'Near avg','bad':'Below avg'},'Built':{'good':'1996 or newer','bad':'Older'},'Flood':{'good':'Map clear','bad':'Warning','none':'Ask council'}}
 def word(n,l):return SAY.get(n,{}).get(l,WORDS[l])
 def short(v):
  if not isinstance(v,(int,float)):return '–'
@@ -20,8 +22,9 @@ def span(r):
 def crime(r):
  m=re.match(r'At point (.*?) · within 200 m (.*?) · suburb vs NSW ([+-]?[\d.]+)%',field(r,'High-density contours'))
  if not m:return None
- at=[] if m[1]=='none' else m[1].split(', ')
- near=[] if m[2]=='none' else [x for x,d in re.findall(r'([A-Z]\w+) ([\d.]+) m',m[2]) if x not in at]
+ # Hotspots at the home and within 200 m. None means that check is unknown.
+ at=None if m[1]=='unknown' else [] if m[1]=='none' else m[1].split(', ')
+ near=None if m[2]=='unknown' else [] if m[2]=='none' else [x for x,d in re.findall(r'([A-Z]\w+) ([\d.]+) m',m[2]) if x not in (at or [])]
  return at,near,float(m[3])
 def mark(n,l,d):
  if n=='Value':return d.split(' | ')[-1]
@@ -36,9 +39,9 @@ def signals(r):
  c=crime(r)
  if not c:out.append(('Crime','none','–','not checked'))
  else:
-  at,near,s=c;lev='bad' if at or s>=100 else 'ok' if near or s>0 else 'good'
+  at,near,s=c;lev='bad' if at or s>=100 else 'ok' if near or (s>0 and at is not None) else 'none' if at is None or near is None else 'good'
   big=f'{abs(s):.0f}% '+('above NSW' if s>0 else 'below NSW')
-  out.append(('Crime',lev,big,('hotspot at home' if at else 'hotspot within 200 m' if near else 'no hotspot within 200 m')))
+  out.append(('Crime',lev,big,('hotspot at home' if at else 'hotspot within 200 m' if near else 'suburb only, street not checked' if at is None else 'none at home, nearby not checked' if near is None else 'no hotspot within 200 m')))
  known=[x for x in (r.get('ratings') or []) if x is not None]
  if not known:
   f=r.get('school_fallback') or {};z=((f.get('primary') or f.get('secondary') or [None]))[0]
@@ -46,11 +49,14 @@ def signals(r):
  else:
   a=sum(known)/len(known);out.append(('Schools','good' if a>=100 else 'ok' if a>=94 else 'bad',f'{a:.0f}','NSW average = 100'+(' · '+r['_schoolnote'] if r.get('_schoolnote') else ' · 1 of 2 scored' if len(known)==1 else '')))
  y=r.get('yr');p=None if y else S.age(cc.A,r);out.append(('Built','none','Unknown',' · '.join(p) if p else 'ask the agent') if not y else ('Built','good' if int(y)>=1996 else 'bad',str(y),'reported, not certified'))
+ a,b,d=HZ.flood(r,EV.rows(cc.A,'contract_findings',r['_key']));out.append(('Flood',{'hit':'bad','clear':'good'}.get(a,'none'),b,d))
  v=FV.signal(cc.A,r);out.insert(1,(v[0],v[1],v[2],v[3]+' | '+v[4]));return out
 def alerts(r):
  w=(r.get('warn') or '').lower();out=[r['_agenote']] if r.get('_agenote') else []
  if 'leased' in w or 'tenanted' in w:out.append('Has a tenant')
- if 'bushfire mapping' in w:out.append('Flood or bushfire check')
+ h=HZ.holds(r)
+ if 'bushfire' in h:out.append('Bushfire-prone land')
+ if 'mapping' in h:out.append('Flood and bushfire not checked')
  return out
 def rows(r):
  return '<ul class="signals">'+''.join(f'<li class="sig {l}"><i aria-hidden="true"></i><span>{E(n)}</span><strong>{E(b)}</strong><em>{E(mark(n,l,d))}</em></li>' for n,l,b,d in signals(r))+'</ul>'

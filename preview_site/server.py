@@ -5,7 +5,7 @@ from html.parser import HTMLParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit,parse_qs,urlencode,quote
 from contextlib import closing
-ROOT=Path('/Users/priya/Projects/NSW_First_Home_Hunter')
+ROOT=Path(os.environ.get('HOME_HUNTER_ROOT') or next((p for p in (Path(__file__).resolve().parent.parent,) if (p/'data').is_dir()),Path.home()/'Projects/NSW_First_Home_Hunter'))
 sys.path.insert(0,str(ROOT))
 from listing_facts import address_key
 import control_centre as cc
@@ -14,6 +14,7 @@ import presentation as P
 import glance as G
 import outlook as OL
 import negotiate as NG
+import hazard as HZ
 import evidence as EV
 import homes_map as HM
 cc.init(sys.modules[__name__])
@@ -178,6 +179,9 @@ def detail(k,token,saved=False):
  facts=c.get('facts') if current else None
  if not facts:
   facts=[('Land / recorded area',field(r,'Title & area')),('Build year',r['yr'] or 'Unknown'+(' · '+G.S.age(sys.modules[__name__],r)[0] if G.S.age(sys.modules[__name__],r) else '')),('Parramatta commute',r['tr']),('School academic index (NSW = 100)',school(r)),('School catchments',r.get('sch')),('Crime',field(r,'High-density contours')),('Flood and bushfire',field(r,'Map screening')),('Recent guide reductions',str(r.get('sig') or 0)),('Suburb 3 / 6 / 12 month median', ' / '.join(field(r,'Suburb '+str(n)+' month median trend').split(' · ')[0] for n in (3,6,12))),('Annual fees',field(r,'Annual charges'))]
+ fl=HZ.flood(r,EV.rows(sys.modules[__name__],'contract_findings',r['_key']))
+ if fl[0]=='unknown':facts=[(l,str(v).replace('Flood: no point intersection','Flood: not confirmed').replace('Flood no point hit','Flood not confirmed')) for l,v in facts]
+ facts=list(facts)+[('Flood map',fl[1]+': '+fl[2]+('. Ask the agent for the council planning certificate (section 10.7) before you sign anything' if fl[0]!='clear' else ''))]
  for label,value in facts:out.append('<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>')
  out.append('</dl><p class="muted">Academic index NSW = 100, not an official letter grade. Map no-hit is not legal or insurance clearance. Reported area for attached homes may not be exclusive land.</p></section>')
  loc=r.get('_location') or {}

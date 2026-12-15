@@ -67,11 +67,13 @@ def parse_plain(raw,subject,e):
    "source":"Owner's REA first-party saved-search email",
    "status":"EMAIL_ALERT_NOT_AGENT_VERIFIED","title_type":"UNKNOWN"})
  return results
-def parse_email(e):
+def is_alert(e):
  sender=str(e.get("from") or e.get("from_") or "").casefold()
+ subject=str(e.get("subject","")).casefold()
+ return any(k in sender for k in ("@campaign.realestate.com.au","@email.realestate.com.au")) and ("new to market" in subject or subject.startswith("check out "))
+def parse_email(e):
  subject=str(e.get("subject",""))
- if not any(k in sender for k in ("@campaign.realestate.com.au","@email.realestate.com.au")):return []
- if not ("new to market" in subject.casefold() or subject.casefold().startswith("check out ")):return []
+ if not is_alert(e):return []
  raw=str(e.get("body") or "")
  # Gmail connector plain-text bodies (no markdown links) use a different layout.
  if not NAME.search(raw):return parse_plain(raw,subject,e)
@@ -110,12 +112,16 @@ def merge(messages):
  for x in previous.get("candidates",[]):latest[norm(x["address"])]=x
  fresh_count=0
  known_ids=set(previous.get("imported_email_ids",[]))
- newly_read=0
+ newly_read=0;unparsed=[]
  for email in messages:
   eid=str(email.get("id") or "")
   if not eid or eid in known_ids:continue
+  # Mark an alert as read only after it gave at least one home. Otherwise the next run tries it again.
+  try:found=parse_email(email)
+  except Exception as error:found=[];print("ALERT_PARSE_ERROR",eid,type(error).__name__)
+  if is_alert(email) and not found:unparsed.append(eid);continue
   known_ids.add(eid);newly_read+=1
-  for x in parse_email(email):
+  for x in found:
    key=norm(x["address"]);old=latest.get(key)
    # Prefer newest dated email, do not make stale results appear current.
    if not old or str(x["source_email_ts"])>str(old.get("source_email_ts") or "") or (str(x["source_email_ts"])==str(old.get("source_email_ts") or "") and x["reported_type"]!="Unknown" and old.get("reported_type","Unknown")=="Unknown"):
@@ -128,11 +134,13 @@ def merge(messages):
   "source_scope":"Private owner-authorised REA alert emails; not a live full portal listing feed",
   "email_messages_read":previous.get("email_messages_read",0)+newly_read,
   "imported_email_ids":sorted(known_ids),
+  "unparsed_alert_ids":sorted(unparsed),
   "unique_addresses":len(latest),
   "fresh_or_updated_address_observations":fresh_count,
   "candidates":sorted(latest.values(),key=lambda x:str(x.get("source_email_ts") or ""),reverse=True)}
  tmp=file.with_suffix(".tmp");tmp.write_text(json.dumps(result,indent=2)+"\n");tmp.replace(file)
  print("IMPORTED",len(messages),"emails, updated",fresh_count,"addresses, all",len(latest),file)
+ if unparsed:print("WARNING",len(unparsed),"alert emails gave no homes and will be tried again")
 def main():
  p=argparse.ArgumentParser()
  p.add_argument("--input",required=True,help="Owner-authorised Gmail message JSON file on local Mac")

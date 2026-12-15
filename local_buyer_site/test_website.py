@@ -7,7 +7,7 @@ class Website(unittest.TestCase):
  def setUpClass(cls):
   cls.temp=tempfile.TemporaryDirectory();cls.db=Path(cls.temp.name)/'feedback.sqlite'
   cls.port=18792
-  cls.proc=subprocess.Popen([sys.executable,str(HERE/'server.py'),'--port',str(cls.port)],env={**os.environ,'BUYER_FEEDBACK_DB':str(cls.db)},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+  cls.proc=subprocess.Popen([sys.executable,str(HERE/'server.py'),'--port',str(cls.port)],env={**os.environ,'BUYER_FEEDBACK_DB':str(cls.db),'HOME_HUNTER_READ_ONLY':'1'},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
   for _ in range(40):
    try:
     if cls.req('GET','/health')[0]==200:break

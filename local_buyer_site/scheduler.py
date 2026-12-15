@@ -80,6 +80,7 @@ def atomic(p,b):
 def apply(job,time_text,days,digest,confirmed):
  if job not in JOBS or confirmed!='yes':raise ValueError('Explicit confirmation is required.')
  new=build(time_text,days)
+ if os.environ.get('HOME_HUNTER_READ_ONLY')=='1':raise ValueError('This copy is read-only. Schedules cannot be changed here.')
  with LOCK:
   current={k:info(k) for k in JOBS}
   if any(v['state'] not in ('not running','Not loaded') for v in current.values()):raise ValueError('A project job is running. Schedule changes are blocked until it finishes.')

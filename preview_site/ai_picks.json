@@ -1,0 +1,257 @@
+{
+ "made_on": "2026-12-15",
+ "by": "Claude",
+ "listings_as_of": "2026-12-14",
+ "homes_read": 335,
+ "adverts_read": 65,
+ "buyer": "First-home buyer. Prefers $800k, can go to $1m. House first, then townhouse. Travels to Parramatta. At least 3 bedrooms.",
+ "picks": [
+  {
+   "key": "28 bandicoot dr woodcroft",
+   "address": "28 Bandicoot Drive, Woodcroft",
+   "price": [
+    845000,
+    875000
+   ],
+   "digest": "bbab173c22af",
+   "fit": "Strong",
+   "why": "A house under $900k with a known build year, 2008, which is rare on this list. It leads because you want a house first. It asks $845k to $875k, and our value estimate is about the same, so you are not paying extra. 42 minutes to Parramatta and about 15 minutes’ walk to Doonside station. Suburb crime is 60% below NSW.",
+   "worry": "The street is a hot spot for car theft and theft from cars. The advert describes one full bathroom plus a toilet downstairs, not two bathrooms. Land is small at 226 m².",
+   "check": "The plan number looks like a community scheme. Ask for the yearly levy and whether any wall is shared."
+  },
+  {
+   "key": "20 / 6 blossom pl quakers hill",
+   "address": "20/6 Blossom Place, Quakers Hill",
+   "price": [
+    850000,
+    900000
+   ],
+   "digest": "c36b00152518",
+   "fit": "Strong",
+   "why": "The best all-round townhouse. No crime hot spot at the address, suburb crime 62% below NSW, primary school above the NSW average, 14 minutes’ walk to Quakers Hill station. Fresh kitchen, wardrobes and air conditioning, so little to spend.",
+   "worry": "It asks $850k to $900k, but the owner paid $800k in May 2023 and our estimate is about $835k. The top of the range is too much.",
+   "check": "Strata fees and the last two years of strata meeting minutes. The fee is not in the advert."
+  },
+  {
+   "key": "2 / 149 toongabbie rd toongabbie",
+   "address": "2/149 Toongabbie Road, Toongabbie",
+   "price": [
+    800000,
+    850000
+   ],
+   "digest": "0c50f014699f",
+   "fit": "Strong",
+   "why": "Good room to negotiate. The price has been cut 11% over 69 days and now asks below our estimate of about $872k. About 40 minutes to Parramatta, no crime hot spot at the address, and every yearly fee is known (strata about $3,200).",
+   "worry": "About 24 or more years old. It faces Toongabbie Road, and the map shows possible salty soil, which can damage brickwork.",
+   "check": "Visit at peak hour to hear the road. Ask the building inspector to look for salt damp."
+  },
+  {
+   "key": "16 dianella cct woodcroft",
+   "address": "16 Dianella Circuit, Woodcroft",
+   "price": [
+    860000,
+    910000
+   ],
+   "digest": "9b0e174cdcf8",
+   "fit": "Good",
+   "why": "Same pocket as pick 1, built in 2007, with a main bathroom and an ensuite. About 40 minutes to Parramatta and 16 minutes’ walk to the station.",
+   "worry": "It asks $860k to $910k against our estimate of about $836k. The owner paid $736k in October 2022. Car theft hot spot.",
+   "check": "See it on the same day as 28 Bandicoot Drive, and use that home’s lower price when you negotiate. Ask for the community levy."
+  },
+  {
+   "key": "28 toucan cres plumpton",
+   "address": "28 Toucan Crescent, Plumpton",
+   "price": [
+    895000,
+    895000
+   ],
+   "digest": "c1a0dfa30760",
+   "fit": "Good",
+   "why": "The most land for the money: 635 m² and a full house for $895k, already cut 6% after 62 days. Our estimate is about $1.0m. It is sold empty, so you could move in.",
+   "worry": "The mapped high school scores well below average. The station is a 44 minute walk, so you depend on the bus or car. One bathroom, and the age is unknown.",
+   "check": "Building age, and the condition of the roof, wiring and bathroom."
+  },
+  {
+   "key": "9 / 32 - 34 douglas rd quakers hill",
+   "address": "9/32-34 Douglas Road, Quakers Hill",
+   "price": [
+    860000,
+    890000
+   ],
+   "digest": "0e823afea4af",
+   "fit": "Good",
+   "why": "The closest to living in a house among the townhouses: about 240 m², a private backyard, two updated bathrooms and Quakers Hill station about 5 minutes away by the advert. The mapped high school is above average. Strata is about $3,000 a year.",
+   "worry": "The address is inside a break-in hot spot, though suburb crime overall is 62% below NSW. There is no value estimate for it yet. About 25 or more years old.",
+   "check": "Recent sales in the same complex. The mapped high school is girls only, so check the other option if you need it."
+  },
+  {
+   "key": "13 / 100 kenyons rd merrylands west",
+   "address": "13/100 Kenyons Road, Merrylands West",
+   "price": [
+    740000,
+    780000
+   ],
+   "digest": "68a0bb52ad48",
+   "fit": "Good",
+   "why": "The best fit to your $800k goal. Asks $740k to $780k, so no stamp duty if you qualify as a first-home buyer. Only 31 minutes to Parramatta, two bathrooms, a double garage and 271 m² on title.",
+   "worry": "The address is a hot spot for theft from cars and domestic assault. The high school scores well below average. Strata is high at about $5,200 a year.",
+   "check": "Why strata is high, and whether big repairs are planned. Walk the street in the evening."
+  },
+  {
+   "key": "6 / 12 burrowes gr dean park",
+   "address": "6/12 Burrowes Grove, Dean Park",
+   "price": [
+    859000,
+    899000
+   ],
+   "digest": "808ed88d5bc7",
+   "fit": "Good",
+   "why": "A modern Torrens title house with two bathrooms, a double garage and 300 m² for under $900k. Suburb crime is 56% below NSW and the high school is a little below average.",
+   "worry": "The trip to Parramatta can take 58 minutes one way. Richmond Road is about 47 metres away. There is no value estimate for it yet.",
+   "check": "Road noise, and the Torrens title on the contract, because our records could not confirm it."
+  },
+  {
+   "key": "5 / 41 doonside cres blacktown",
+   "address": "5/41 Doonside Crescent, Blacktown",
+   "price": [
+    770000,
+    830000
+   ],
+   "digest": "f7cec6098db8",
+   "fit": "Good",
+   "why": "The program’s top townhouse, and still a fair choice. Four bedrooms near your goal at $770k to $830k, asking slightly below our estimate, with no crime hot spot within 200 metres.",
+   "worry": "Blacktown suburb crime is about double the NSW average, and the program did not count that. Both schools are below average. Age, strata fee and floor area are all unknown.",
+   "check": "Strata fee and age first. Visit the street in the evening."
+  },
+  {
+   "key": "31 / 28 charlotte rd rooty hill",
+   "address": "31/28 Charlotte Road, Rooty Hill",
+   "price": [
+    860000,
+    890000
+   ],
+   "digest": "6083290b2e04",
+   "fit": "Good",
+   "why": "Four bedrooms, street facing, 281 m², and a low strata fee of about $1,700 a year. Three similar sales support the price, so its value is better proven than most. 19 minutes’ walk to Rooty Hill station.",
+   "worry": "It asks $860k to $890k, so you would pay some stamp duty. The trip is 48 minutes and the high school is below average.",
+   "check": "The map shows protected plants or wildlife nearby. Ask council if that limits any building work."
+  },
+  {
+   "key": "6 / 81 lalor rd quakers hill",
+   "address": "6/81 Lalor Road, Quakers Hill",
+   "price": [
+    829000,
+    829000
+   ],
+   "digest": "2f744316b621",
+   "fit": "Possible",
+   "why": "A good suburb at a lower price: $829k against our estimate of about $899k. Primary school above average, suburb crime 62% below NSW, 16 minutes’ walk to the station.",
+   "worry": "Probably built before 1996. The complex has a pool and a tennis court, which usually means higher strata. Domestic assault hot spot. The advert says little about the inside.",
+   "check": "Strata fee and the repair fund balance before you spend time on it."
+  },
+  {
+   "key": "5 / 22 gibson ave werrington",
+   "address": "5/22 Gibson Avenue, Werrington",
+   "price": [
+    790000,
+    850000
+   ],
+   "digest": "f4a69d9de994",
+   "fit": "Possible",
+   "why": "Nearly new, about 3 years old, with four bedrooms for $790k to $850k. Four similar sales point to about $848k. No crime hot spot within 200 metres.",
+   "worry": "57 minutes to Parramatta, which is near your limit. Suburb crime is 43% above NSW. The owner paid $693k in April 2023.",
+   "check": "Building defects report, because young townhouse blocks can have faults."
+  },
+  {
+   "key": "4 / 35 - 37 abigail st seven hills",
+   "address": "4/35-37 Abigail Street, Seven Hills",
+   "price": [
+    749950,
+    789950
+   ],
+   "digest": "a5906fd35e99",
+   "fit": "Possible",
+   "why": "A lot of home under your goal: $750k to $790k, double garage, upstairs living room, 34 minutes to Parramatta and 16 minutes’ walk to Seven Hills station. The advert says the owner must sell.",
+   "worry": "We could not match the exact unit on the official map, so flood and bushfire are not checked. Break-in and car theft hot spot.",
+   "check": "Ask for the council planning certificate (section 10.7) first. If it is clean, this moves up the list."
+  },
+  {
+   "key": "10 silas glade schofields",
+   "address": "10 Silas Glade, Schofields",
+   "price": [
+    920000,
+    960000
+   ],
+   "digest": "a5aa0cad825f",
+   "fit": "Possible",
+   "why": "The strongest primary school on the list and The Ponds High catchment. Four bedrooms, 42 minutes to Parramatta, no hot spot at the address. It has been for sale 101 days, so you can push.",
+   "worry": "It asks $920k to $960k, far above your goal, with about $24,000 to $31,000 in stamp duty. The station is a 34 minute walk.",
+   "check": "Only go ahead if they come down to about $880k."
+  },
+  {
+   "key": "190 madagascar dr kings park",
+   "address": "190 Madagascar Dr, Kings Park",
+   "price": [
+    950000,
+    1000000
+   ],
+   "digest": "a1b4d5eb8759",
+   "fit": "Possible",
+   "why": "The best choice if you stretch for a proper house. 558 m², no crime hot spot within 200 metres, new kitchen, ducted air conditioning and better schools nearby. Our estimate is above the asking price.",
+   "worry": "It asks $950k to $1m, the very top of your budget, plus $29,000 to $39,000 in stamp duty. One bathroom, and the age is unknown.",
+   "check": "Whether your loan still feels comfortable at this price. Then age and building condition."
+  }
+ ],
+ "near": [
+  {
+   "key": "105 carroll cres plumpton",
+   "address": "105 Carroll Crescent, Plumpton",
+   "price": [
+    970000,
+    970000
+   ],
+   "digest": "0da4cc728095",
+   "why": "The home itself suits you well: four bedrooms, two bathrooms, no crime hot spots. The price does not. It is $170k over your goal, about 6% above our estimate, costs about $33,000 in stamp duty, and Rooty Hill Road is about 33 metres away. At around $905k it would join the list."
+  },
+  {
+   "key": "11 berith rd greystanes",
+   "address": "11 Berith Road, Greystanes",
+   "price": [
+    995000,
+    995000
+   ],
+   "digest": "4ab897473e79",
+   "why": "A quiet, safe spot 37 minutes from Parramatta, but $995k leaves nothing for the updating the advert says it needs."
+  },
+  {
+   "key": "4 clancy ln seven hills",
+   "address": "4 Clancy Lane, Seven Hills",
+   "price": [
+    860000,
+    900000
+   ],
+   "digest": "90f7052d6cf0",
+   "why": "Five minutes from Seven Hills station, but the address is inside five crime hot spots and the advert says little about its condition."
+  },
+  {
+   "key": "61 / 11 glenvale ave parklea",
+   "address": "61/11 Glenvale Avenue, Parklea",
+   "price": [
+    799000,
+    839000
+   ],
+   "digest": "d842eb2307f0",
+   "why": "Five bedrooms near $800k, but the owner is selling 17 months after buying, strata is about $5,800 a year, and it is in three crime hot spots. Ask why they are selling."
+  },
+  {
+   "key": "4 dalray st lalor park",
+   "address": "4 Dalray Street, Lalor Park",
+   "price": [
+    900000,
+    950000
+   ],
+   "digest": "47e26bb824bd",
+   "why": "A solid house with no hot spots nearby, but the kitchen and bathroom are original, so allow for renovation on top of $900k to $950k."
+  }
+ ]
+}

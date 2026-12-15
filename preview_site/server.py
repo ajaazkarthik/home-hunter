@@ -17,6 +17,7 @@ import negotiate as NG
 import hazard as HZ
 import evidence as EV
 import homes_map as HM
+import ai_rank as AI
 cc.init(sys.modules[__name__])
 HERE=Path(__file__).resolve().parent
 REPORT=ROOT/'reports/family_home_review_current.html'
@@ -125,7 +126,7 @@ def field(r,l):return next((str(v) for k,v in r['data'] if k==l),'Not available'
 def school(r):
  a=r.get('ratings') or [None,None];return ' / '.join(str(x) if x is not None else 'Not available' for x in a)
 def nav():
- main=[('/','Home'),('/buyers','Ranked homes'),('/map','Map'),('/suburbs','Suburbs'),('/movements','Price changes'),('/market','Market')]
+ main=[('/','Home'),('/ai','AI recommended'),('/buyers','Ranked homes'),('/map','Map'),('/suburbs','Suburbs'),('/movements','Price changes'),('/market','Market')]
  more=[('/auctions','Auction results'),('/listing-map','Price change map'),('/inventory','All listings'),('/coverage','Evidence'),('/criteria','Search criteria'),('/schedules','Schedules'),('/database','Database'),('/feedback','Feedback')]
  a=lambda z:''.join('<a href="'+h+'">'+t+'</a>' for h,t in z)
  return '<nav class="top"><a class="brand" href="/">Home Hunter</a><div>'+a(main)+'<details class="more"><summary>More</summary><div>'+a(more)+'</div></details></div></nav>'
@@ -148,7 +149,7 @@ def landing(q):
  try:pg=max(1,min(int(q.get('page',['1'])[0]),(total+23)//24 or 1))
  except ValueError:pg=1
  filtered=filtered[(pg-1)*24:pg*24]
- out=['<div class="heading"><div><h1>Ranked homes</h1><p class="muted">Captured '+esc(st['current_search_run'][:10])+' · up to $1m · at least 3 bed, 1 bath, 1 car</p></div></div>'+G.chips(q,show)]
+ out=[AI.switch('program')+'<div class="heading"><div><h1>Ranked homes</h1><p class="muted">Captured '+esc(st['current_search_run'][:10])+' · up to $1m · at least 3 bed, 1 bath, 1 car</p></div></div>'+G.chips(q,show)]
  out.append('<form class="filters" method="get" action="/buyers"><input type="hidden" name="location" value="'+esc(location)+'"><input type="hidden" name="show" value="'+esc(show)+'"><label>Address or suburb<input name="q" placeholder="e.g. Ermington, Bardia" value="'+esc(query)+'"></label><label>Group<select name="group">'+''.join(option(v,l,group) for v,l in [('ranked','All ranked homes'),('all','All active homes'),('other','Other active homes')]+[(g,TITLES[g]) for g in ORDER])+'</select></label><label>Upper asking price<select name="budget">'+''.join(option(v,l,budget) for v,l in [('','Any guide'),('800000','Up to $800k'),('900000','Up to $900k'),('1000000','Up to $1m')])+'</select></label><label>Sort<select name="sort">'+''.join(option(v,l,sort) for v,l in [('rank','Current rank / group'),('price','Lowest guide'),('commute','Shortest commute'),('reduction','Most recorded reductions')])+'</select></label><label class="check"><input type="checkbox" name="feedback" value="1"'+(' checked' if has else '')+'> Has open feedback</label><button>Apply filters</button></form>')
  out.append('<p class="result-count">'+str(total)+' homes</p><form id="cmp" action="/compare" class="cmpbar"><button>Compare ticked homes</button><span class="muted">Tick two to four homes on this page.</span></form>'+G.key()+'<div class="homes">')
  for r in filtered:out.append(G.card(sys.modules[__name__],r,per[r['_key']],True))
@@ -167,7 +168,7 @@ def detail(k,token,saved=False):
  c=r.get('_curated') or {};z=c.get('analysis') or {};audit=r['_audit'];current=r['_current_analysis']
  out=['<p><a href="/buyers">← Back to properties</a></p><div class="heading"><div><p class="eyebrow">'+esc(badge(r))+' · '+esc(r.get('t'))+'</p><h1>'+esc(r['a'])+'</h1><p class="price">'+esc(guide(r))+'</p><p>'+esc(r.get('facts'))+'</p></div><a class="button secondary" href="'+esc(safe_listing(r))+'" rel="noopener noreferrer" target="_blank">Original listing ↗</a></div>']
  if saved:out.append('<div class="callout success" role="status">Feedback saved. It is now in the review inbox.</div>')
- out.append(G.tiles(r)+''.join('<p class="flag">'+esc(a)+'</p>' for a in G.alerts(r)))
+ out.append(G.tiles(r)+''.join('<p class="flag">'+esc(a)+'</p>' for a in G.alerts(r))+AI.panel(sys.modules[__name__],r))
  if z:
   out.append('<section class="panel"><h2>Buyer assessment</h2><p class="muted">LLM-written review · '+esc(c.get('date'))+(' · matches current stored report' if current else ' · earlier assessment; current data has changed, re-review required')+'</p>')
   for name,label in [('plus','Pros'),('minus','Cons'),('verdict','My view')]:out.append('<div class="judgment"><strong>'+label+'</strong><p>'+esc(z[name])+'</p></div>')
@@ -229,6 +230,7 @@ class Handler(BaseHTTPRequestHandler):
     res=detail(q.get('key',[''])[0],TOKEN,'saved' in q);return self.send(200 if res else 404,res or page('Not found','<h1>Property not found</h1>'))
    if u.path=='/map':return self.send(200,HM.render(sys.modules[__name__],q))
    if u.path in ('/vendor/leaflet.js','/vendor/leaflet.css','/real-map.js'):return self.send(200,(HERE/u.path[1:]).read_bytes(),('text/css' if u.path.endswith('.css') else 'application/javascript')+'; charset=utf-8')
+   if u.path=='/ai':return self.send(200,AI.page(sys.modules[__name__]))
    if u.path=='/compare':return self.send(200,G.S.compare(sys.modules[__name__],q))
    if u.path=='/auctions':return self.send(200,EV.page(sys.modules[__name__]))
    if u.path=='/feedback':return self.send(200,inbox(TOKEN,'saved' in q))

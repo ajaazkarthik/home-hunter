@@ -10,6 +10,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SKIP = shutil.ignore_patterns('.git', 'data', 'reports', 'evidence', 'backups', 'review_data', '.venv*', '__pycache__', '*.sqlite*')
 NEEDS_PRIVATE_DATA = {
+    'preview_site/test_ai_rank.py',
     'preview_site/test_control_centre.py',
     'preview_site/test_criteria.py',
     'preview_site/test_discovery_scope.py',

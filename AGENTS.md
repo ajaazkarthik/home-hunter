@@ -20,3 +20,6 @@
 - Use `script_json` in `listing_facts.py` for any data placed inside a page script.
 
 Older instructions and work logs are in `docs/history/`. If they disagree with this page, this page wins.
+
+## Two rankings
+`home_review_agent.py` is a points program with no AI in it. The separate AI recommended order lives in `preview_site/ai_picks.json`; see `preview_site/AI_RANKING.md`. Keep both. Neither may change the other.

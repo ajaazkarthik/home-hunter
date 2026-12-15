@@ -68,13 +68,13 @@ def where(r):
 def verdict(r):
  z=(r.get('_curated') or {}).get('analysis') or {}
  return z.get('verdict','') if r.get('_current_analysis') else ''
-def card(A,r,notes=0,pick=False):
+def card(A,r,notes=0,pick=False,label=None,say=None):
  link=E(A.propurl(r['_key']));street,sub=where(r);p=r['_history'].get('net_pct');b=[x if x is not None else '–' for x in r['b']]+['–']*3
  cut=f'<span class="cut">↓ {p:.0f}% cut</span>' if isinstance(p,(int,float)) and p>=.5 else f'<span class="cut up">↑ {-p:.0f}%</span>' if isinstance(p,(int,float)) and p<=-.5 else ''
- return ('<article class="home"><header><span class="rank">'+E(A.badge(r))+'</span><div><h2><a href="'+link+'">'+E(sub or street)+'</a></h2><p>'+E(street if sub else '')+'</p></div></header>'
+ return ('<article class="home"><header><span class="rank">'+E(label or A.badge(r))+'</span><div><h2><a href="'+link+'">'+E(sub or street)+'</a></h2><p>'+E(street if sub else '')+'</p></div></header>'
   '<div class="money"><strong>'+E(span(r))+'</strong>'+cut+'</div><p class="beds"><b>'+E(b[0])+'</b> bed <b>'+E(b[1])+'</b> bath <b>'+E(b[2])+'</b> car <span>'+E(str(r.get('t') or '').title())+'</span></p>'
   +NG.line(A,r)+S.line(A,r)+rows(r)+''.join('<p class="flag">'+E(a)+'</p>' for a in alerts(r))+(f'<p class="flag note">{notes} open note{"s" if notes>1 else ""}</p>' if notes else '')
-  +('<p class="say">'+E(verdict(r))+'</p>' if verdict(r) else '')+('<label class="pick"><input type="checkbox" name="key" form="cmp" value="'+E(r['_key'])+'"> Compare</label>' if pick else '')+'</article>')
+  +('<p class="say">'+E(say or verdict(r))+'</p>' if say or verdict(r) else '')+('<label class="pick"><input type="checkbox" name="key" form="cmp" value="'+E(r['_key'])+'"> Compare</label>' if pick else '')+'</article>')
 def scatter(A,rr):
  pts=[r for r in rr if r['g'] in('House','Townhouse') and r['trip'] is not None and r['hi']]
  W,H,L,R,T,B=860,400,62,18,18,46;x0,x1,y0,y1=600000,1010000,10,92
@@ -89,12 +89,13 @@ def scatter(A,rr):
  o.append(f'<text class="axis" x="{(L+W-R)/2}" y="{H-6}" text-anchor="middle">Upper asking price</text></svg>')
  return ''.join(o),len(pts)
 def home(A):
+ import ai_rank as AI
  rr,st=A.data();top=lambda g,n:sorted([r for r in rr if r['g']==g],key=lambda r:r['rank'])[:n]
  R=[r for r in rr if r['g'] in('House','Townhouse')];sig=lambda r,n:next(s[1] for s in signals(r) if s[0]==n)
  q=lambda **k:'/buyers?'+urlencode(k)
  counts=[(len(R),'homes ranked for you','/buyers',''),(sum((r['hi'] or 9e9)<=800000 for r in R),'within your $800k goal',q(budget=800000),'good'),(sum(r['trip'] is not None and r['trip']<=45 for r in R),'within 45 min of Parramatta',q(show='close'),'good'),(sum(sig(r,'Crime')=='good' for r in R),'in lower-crime spots',q(show='safe'),'good'),(sum((r['_history'].get('net_pct') or 0)>=.5 for r in R),'with a price cut',q(show='cut'),'good')]
- b='<div class="heading"><div><h1>Homes to look at first</h1><p class="muted">Listings captured '+E(st['current_search_run'][:10])+'. Order follows the current ranking.</p></div><a class="button" href="/buyers">See all ranked homes</a></div>'
- b+='<h3 class="lane">Top houses</h3><div class="homes">'+''.join(card(A,r) for r in top('House',3))+'</div><h3 class="lane">Top townhouses</h3><div class="homes">'+''.join(card(A,r) for r in top('Townhouse',3))+'</div>'+key()
+ b='<div class="heading"><div><h1>Homes to look at first</h1><p class="muted">Listings captured '+E(st['current_search_run'][:10])+'. </p></div><a class="button" href="/buyers">See all ranked homes</a></div>'+AI.top(A)
+ b+='<h3 class="lane">Program’s top houses</h3><div class="homes">'+''.join(card(A,r) for r in top('House',3))+'</div><h3 class="lane">Program’s top townhouses</h3><div class="homes">'+''.join(card(A,r) for r in top('Townhouse',3))+'</div>'+key()
  b+='<div class="counts">'+''.join(f'<a href="{E(h)}" class="{c}"><strong>{n}</strong><span>{E(l)}</span></a>' for n,l,h,c in counts)+'</div>'
  svg,n=scatter(A,rr)
  b+='<section class="panel"><h2>Which homes are cheaper and closer?</h2><p class="muted">Top left is best. Circles are houses, squares are townhouses. Colour shows crime level. Select a mark to open the home.</p><div class="scatter-wrap">'+svg+'</div>'+key()+'<p class="muted">'+str(n)+' ranked homes shown.</p></section>'

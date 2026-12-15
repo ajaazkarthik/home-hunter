@@ -66,3 +66,7 @@ body{background:#eef3f5;color:#19313b}.brand{color:#164f4a}.stat{border-top:3px 
 .addev{margin:14px 0 4px}.addev summary{cursor:pointer;font-weight:700;color:#1b5e7d}.addev form{margin-top:12px}.finding{padding:10px 0 10px 14px;border-left:4px solid #b9c8cd;margin:10px 0}.finding.f-hold{border-color:#b3313c}.finding.f-check{border-color:#a86505}.finding.f-ok{border-color:#15803d}.finding h4{margin:0 0 4px;font-size:17px}.finding h4 small{font-weight:400;color:#4c6068}.finding p{margin:0}.finding blockquote{margin:8px 0 0;font-size:14px;color:#4c6068}
 .offer small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:#4c6068}.offer.none{color:#40545b}
 @media(min-width:621px){.glance{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* AI recommended */
+.ailist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}.home.ai h2{font-size:19px}.home.gone{opacity:.7}.tax{margin:2px 0 8px;font-size:14px;color:#3f5664}.aiwhy{margin:10px 0 0}.aiwhy dt{font-weight:700;margin-top:10px}.aiwhy dd{margin:2px 0 0;line-height:1.5}
+@media(max-width:900px){.ailist{grid-template-columns:1fr}}

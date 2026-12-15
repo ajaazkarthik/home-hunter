@@ -1,6 +1,6 @@
 import unittest,datetime as dt
 import seller as S
-D=dt.date;T=D(2026,12,14)
+D=dt.date;T=D(2026,12,14);AU=(D(2026,12,12),T);B=dict(outcome='no_bids',source='other')
 def home(lo=800000,cut=0,**c):return dict(lo=lo,_history=dict(net_pct=cut,counts=c))
 class X(unittest.TestCase):
  def test_dates(s):
@@ -11,9 +11,10 @@ class X(unittest.TestCase):
  def test_wording(s):
   s.assertEqual(S.phrases('MUST BE SOLD')[0],['must be sold']);s.assertEqual(S.phrases('reduced electricity bills, all offers considered, excellent tenants'),([],False));s.assertTrue(S.phrases('Now vacant and fresh')[1]);s.assertFalse(S.phrases('vacant possession')[1])
  def test_levels(s):
-  s.assertEqual(S.rate(home(),5,False)['level'],'Low');s.assertEqual(S.rate(home(cut=10.5),50,False)['level'],'Some');p=S.rate(home(cut=9.5),60,False,nobid=True);s.assertEqual((p['level'],p['points']),('High',5.5))
+  s.assertEqual(S.rate(home(),5,False)['level'],'Low');s.assertEqual(S.rate(home(cut=10.5),50,False)['level'],'Some');p=S.rate(home(cut=9.5),60,False,result=B,auc=AU);s.assertEqual((p['level'],p['points']),('High',5.5))
  def test_owner_price_lowers_room_not_level(s):
-  q=dict(date=D(2021,2,6),price=780000);p=S.rate(home(),95,False,nobid=True,sale=q);s.assertEqual((p['level'],p['points']),('High',5));s.assertEqual(S.rate(home(1200000),5,False,sale=q)['points'],0)
- def test_confirmed_beats_inferred_without_double_count(s):
-  a=(D(2026,12,12),T);s.assertEqual(S.rate(home(),5,False,auc=a)['points'],1);s.assertEqual(S.rate(home(),5,False,auc=a,nobid=True)['points'],3)
+  q=dict(date=D(2021,2,6),price=780000);p=S.rate(home(),95,False,result=B,auc=AU,sale=q);s.assertEqual((p['level'],p['points']),('High',5));s.assertEqual(S.rate(home(1200000),5,False,sale=q)['points'],0)
+ def test_result_strength_depends_on_backing(s):
+  f=lambda **k:S.rate(home(),5,False,**k)['points'];P=dict(B,source='published')
+  s.assertEqual((f(auc=AU),f(result=B),f(result=B,auc=AU),f(result=P)),(1,1.5,3,3));s.assertEqual(f(result=dict(B,outcome='sold'),auc=AU),0)
 unittest.main()

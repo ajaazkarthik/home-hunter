@@ -30,8 +30,8 @@ def phrases(text):
  """Pressure wording in the agent's own advert."""
  return sorted({m.group(0).lower() for w in WORDS for m in re.finditer(w,text,re.I)}),bool(re.search(EMPTY,text,re.I))
 def load(A):
- db=A.ROOT/'data/search_twice_weekly/listing_history.sqlite';ix=A.ROOT/'data/listing_descriptions/index.jsonl';note=HERE/'seller_notes.json'
- sig=tuple(p.stat().st_mtime_ns if p.exists() else 0 for p in(db,ix,note))
+ db=A.ROOT/'data/search_twice_weekly/listing_history.sqlite';ix=A.ROOT/'data/listing_descriptions/index.jsonl';
+ sig=tuple(p.stat().st_mtime_ns if p.exists() else 0 for p in(db,ix))
  with LOCK:
   if CACHE.get('sig')==sig:return CACHE['v']
   obs=collections.defaultdict(list);ads={}
@@ -41,12 +41,17 @@ def load(A):
    for l in ix.read_text().splitlines():
     x=json.loads(l);p=ix.parent/x['file']
     if p.exists():ads[x['dwelling_key']]=phrases(p.read_text().split('## Latest description')[-1].split('## Earlier')[0])
-  v=dict(obs=obs,ads=ads,notes=json.loads(note.read_text()) if note.exists() else {});CACHE.update(sig=sig,v=v);return v
-def rate(r,days,least,auc=None,nobid=False,words=(),empty=False,ad=True,sale=None,today=None):
+  v=dict(obs=obs,ads=ads);CACHE.update(sig=sig,v=v);return v
+def rate(r,days,least,auc=None,result=None,words=(),empty=False,ad=True,sale=None,today=None):
  """Returns dict(level, points, signs[(points, text)], missing[text])."""
  s=[];miss=[];h=r['_history'];cut=h.get('net_pct') or 0
- if nobid:s.append((3,'The auction got no bids, as you told us'+(f', and the home was still advertised on {auc[1]:%-d %B}' if auc else '')))
- elif auc:s.append((1,f'The auction date ({auc[0]:%-d %B}) passed and the home was still advertised on {auc[1]:%-d %B}. It probably did not sell, but ask the agent'))
+ k=result and result['outcome']
+ if k in('passed_in','no_bids'):
+  sure=result['source'] in('published','attended');who={'published':'A published result says so','attended':'You were there','agent':'The agent told you','other':'You were told this'}[result['source']]
+  s.append((3 if sure or auc else 1.5,('The auction got no bids' if k=='no_bids' else 'The home did not sell at auction')+f'. {who}'+(f', and it was still advertised on {auc[1]:%-d %B}' if auc else '' if sure else ', and nothing else backs it up yet')))
+ elif k=='withdrawn':s.append((1,'The auction was cancelled'))
+ elif k in('sold','sold_before'):s.append((0,'A recorded result says this home has sold'))
+ elif auc and k!='postponed':s.append((1,f'The auction date ({auc[0]:%-d %B}) passed and the home was still advertised on {auc[1]:%-d %B}. It probably did not sell, but ask the agent'))
  if days is not None and days>=45:s.append((3 if days>=90 else 1.5,f"For sale for {'at least ' if least else ''}{days} days. Sydney’s typical time is 46"))
  if cut>=5:s.append((3 if cut>=15 else 2 if cut>=10 else 1,f'The asking price has been cut by {cut:.0f}%'))
  if (h.get('counts') or {}).get('relisted'):s.append((1,'It was taken off the market and listed again'))
@@ -61,9 +66,9 @@ def rate(r,days,least,auc=None,nobid=False,words=(),empty=False,ad=True,sale=Non
  if not ad:miss.append('the advert wording')
  if least:miss.append('the exact listing date')
  return dict(level='High' if pull>=5 else 'Some' if pull>=2 else 'Low',points=sum(p for p,_ in s),signs=s,missing=miss)
-def of(A,r,days,least):
+def of(A,r,days,least,result=None):
  v=load(A);k=r['_key'];w,e=v['ads'].get(k,((),False))
- return rate(r,days,least,passed(v['obs'].get(str(r.get('id')),[])),bool(v['notes'].get(k,{}).get('auction_no_bids')),w,e,k in v['ads'],S.last(A,r))
+ return rate(r,days,least,passed(v['obs'].get(str(r.get('id')),[])),result,w,e,k in v['ads'],S.last(A,r))
 def panel(p):
  c={'High':'high','Some':'some','Low':'low'}[p['level']];say={'High':'Several signs suggest this seller may accept less.','Some':'There are some signs this seller may accept less.','Low':'We have found little sign of pressure so far. That does not prove there is none.'}[p['level']]
  b=f'<h3 id="pressure">Seller pressure: <span class="press {c}">{p["level"]}</span></h3><p>{say}</p>'

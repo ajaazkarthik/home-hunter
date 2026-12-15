@@ -14,6 +14,7 @@ import presentation as P
 import glance as G
 import outlook as OL
 import negotiate as NG
+import evidence as EV
 import homes_map as HM
 cc.init(sys.modules[__name__])
 HERE=Path(__file__).resolve().parent
@@ -106,6 +107,7 @@ def connect_feedback(path=FEEDBACK):
 def init_feedback():
  with closing(connect_feedback()) as c,c:
   c.executescript("""CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY, property_key TEXT NOT NULL, address TEXT NOT NULL, listing_id TEXT, review_id TEXT, rank_at_review INTEGER, group_at_review TEXT, category TEXT NOT NULL, note TEXT NOT NULL, created_at TEXT NOT NULL, resolved_at TEXT, resolution TEXT); CREATE INDEX IF NOT EXISTS feedback_property ON feedback(property_key,created_at);""")
+  EV.init(c)
  os.chmod(FEEDBACK,0o600)
 def feedback_rows(k=None):
  with closing(connect_feedback()) as c:
@@ -123,7 +125,7 @@ def school(r):
  a=r.get('ratings') or [None,None];return ' / '.join(str(x) if x is not None else 'Not available' for x in a)
 def nav():
  main=[('/','Home'),('/buyers','Ranked homes'),('/map','Map'),('/suburbs','Suburbs'),('/movements','Price changes'),('/market','Market')]
- more=[('/listing-map','Price change map'),('/inventory','All listings'),('/coverage','Evidence'),('/criteria','Search criteria'),('/schedules','Schedules'),('/database','Database'),('/feedback','Feedback')]
+ more=[('/auctions','Auction results'),('/listing-map','Price change map'),('/inventory','All listings'),('/coverage','Evidence'),('/criteria','Search criteria'),('/schedules','Schedules'),('/database','Database'),('/feedback','Feedback')]
  a=lambda z:''.join('<a href="'+h+'">'+t+'</a>' for h,t in z)
  return '<nav class="top"><a class="brand" href="/">Home Hunter</a><div>'+a(main)+'<details class="more"><summary>More</summary><div>'+a(more)+'</div></details></div></nav>'
 def page(title,body):return '<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+' | Home Hunter</title><link rel="stylesheet" href="/vendor/leaflet.css"><link rel="stylesheet" href="/style.css"></head><body>'+nav()+'<main>'+P.html_dates(body)+'</main><footer>Local only · No external publishing · Research, not purchase clearance.</footer></body></html>'
@@ -170,7 +172,7 @@ def detail(k,token,saved=False):
   for name,label in [('plus','Pros'),('minus','Cons'),('verdict','My view')]:out.append('<div class="judgment"><strong>'+label+'</strong><p>'+esc(z[name])+'</p></div>')
   out.append('</section>')
  else:out.append('<section class="panel"><h2>Recommendation status</h2><p>'+esc(TITLES.get(r['g'],r['g']))+'. No individual LLM assessment is available. '+esc(r.get('warn'))+'</p></section>')
- out.append(HM.mini(sys.modules[__name__],r));out.append(G.FV.panel(sys.modules[__name__],r));out.append(NG.panel(sys.modules[__name__],r));out.append(OL.panel(sys.modules[__name__],r));out.append(G.S.panel(sys.modules[__name__],r))
+ out.append(HM.mini(sys.modules[__name__],r));out.append(G.FV.panel(sys.modules[__name__],r));out.append(NG.panel(sys.modules[__name__],r,token));out.append(EV.contract(sys.modules[__name__],r,token));out.append(OL.panel(sys.modules[__name__],r));out.append(G.S.panel(sys.modules[__name__],r))
  h=r['_history'];out.append('<section class="panel visual-panel"><div class="row"><h2>Asking-price history</h2>'+V.change(h.get('net_pct'))+'</div>'+V.history(h.get('events',[]))+V.legend()+'<details><summary>Recorded price events</summary>'+cc.history_table(h.get('events',[]))+'</details></section>')
  out.append('<section class="panel"><h2>Property facts</h2><dl class="facts">')
  facts=c.get('facts') if current else None
@@ -224,6 +226,7 @@ class Handler(BaseHTTPRequestHandler):
    if u.path=='/map':return self.send(200,HM.render(sys.modules[__name__],q))
    if u.path in ('/vendor/leaflet.js','/vendor/leaflet.css','/real-map.js'):return self.send(200,(HERE/u.path[1:]).read_bytes(),('text/css' if u.path.endswith('.css') else 'application/javascript')+'; charset=utf-8')
    if u.path=='/compare':return self.send(200,G.S.compare(sys.modules[__name__],q))
+   if u.path=='/auctions':return self.send(200,EV.page(sys.modules[__name__]))
    if u.path=='/feedback':return self.send(200,inbox(TOKEN,'saved' in q))
    if u.path=='/about':return self.send(200,page('About','<h1>About Home Hunter</h1><section class="panel"><p>Reads the latest completed Family Home Review and validates property IDs and ranks against the canonical database. The 15 December individual LLM assessments are preserved and labelled stale if the evidence changes. New properties require new analysis. Owner feedback is stored separately and never applied automatically. Only your Mac can access this website. No public service or external tracking.</p></section>'))
    res=cc.dispatch(u.path,q,TOKEN)
@@ -231,7 +234,7 @@ class Handler(BaseHTTPRequestHandler):
    self.send(404,page('Not found','<h1>Not found</h1>'))
   except Exception as e:self.log_error('%s',type(e).__name__);self.send(503,page('Data temporarily unavailable','<h1>Data temporarily unavailable</h1><p>Current report and database may be refreshing. Please reload after the next successful publication.</p>'))
  def do_POST(self):
-  if not self.allowed() or self.path not in ('/feedback',):return self.send(403,'Forbidden','text/plain')
+  if not self.allowed() or self.path not in ('/feedback','/auction-result','/contract-finding'):return self.send(403,'Forbidden','text/plain')
   origin=self.headers.get('Origin')
   if origin and origin not in tuple('http://'+h for h in self.hosts()):return self.send(403,'Forbidden','text/plain')
   try:
@@ -248,6 +251,11 @@ class Handler(BaseHTTPRequestHandler):
     except (ValueError,RuntimeError,OSError) as e:return self.send(400,page('Schedule not changed','<h1>Schedule change not completed</h1><p>'+esc(e)+'</p><p><a href="/schedules">Return to schedules</a></p>'))
    k=v('key');rr,st=data();r=next((x for x in rr if x['_key']==k),None)
    if not r and k!='__general__':raise ValueError('Property not found')
+   if self.path in ('/auction-result','/contract-finding'):
+    if not r:raise ValueError('Property not found')
+    if self.path=='/auction-result':EV.add_auction(sys.modules[__name__],r,v('day'),v('outcome'),v('source'),v('url'),v('note'))
+    else:EV.add_finding(sys.modules[__name__],r,v('topic'),v('level'),v('pages'),v('finding'),v('wording'),v('document'))
+    self.send_response(303);self.send_header('Location',propurl(k)+('#negotiate' if self.path=='/auction-result' else '#contract'));self.end_headers();return
    save_feedback(k,v('category'),v('note'),r,st)
    loc='/feedback?saved=1' if k=='__general__' or v('return')=='inbox' else propurl(k)+'&saved=1#feedback'
    self.send_response(303);self.send_header('Location',loc);self.end_headers()

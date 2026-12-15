@@ -5,6 +5,7 @@ from html import escape as E
 from pathlib import Path
 import fair_value as FV
 import seller as SP
+import evidence as EV
 from ownership_budget_scenarios import duty
 HERE=Path(__file__).parent
 D=json.loads((HERE/'negotiation.json').read_text())
@@ -37,24 +38,25 @@ def plan(r,z,today,p=None):
  top=min(top,D['limit']);walk=min(near(top),int(ask),D['limit']);target=min(near(ask*(1-room/100)),walk);first=min(near(ask*(1-min(room+3,15)/100)),near(target*.97))
  return dict(ask=ask,first=first,target=target,walk=walk,room=100*(1-target/ask),why=why,basis=basis,conf='Medium' if sure and not least and target>=.93*ask else 'Low',far=walk<.88*ask,hold=flagged(r),days=n,pressure=p)
 def of(A,r):
- t=dt.date.fromisoformat(D['as_of']);n,least=days_listed(r,t);return plan(r,FV.of(A,r),t,SP.of(A,r,n,least))
+ t=dt.date.fromisoformat(D['as_of']);n,least=days_listed(r,t);held=any(x['level']=='hold' for x in EV.rows(A,'contract_findings',r['_key']))
+ return plan(dict(r,warn=(r.get('warn') or '')+' property-specific hold') if held else r,FV.of(A,r),t,SP.of(A,r,n,least,EV.latest(A,r['_key'])))
 def line(A,r):
  p=of(A,r)
  if not p:return ''
  tag='' if p['pressure']['level']=='Low' else f' <span class="press {"high" if p["pressure"]["level"]=="High" else "some"}">{p["pressure"]["level"]} seller pressure</span>'
  if p['far']:return f'<p class="offer">Asking looks too high. Walk away above <b>{M(p["walk"])}</b>{tag}</p>'
  return f'<p class="offer">Offer <b>{M(p["first"])}</b>, aim for <b>{M(p["target"])}</b>{" once the warning is cleared" if p["hold"] else ""}{tag}</p>'
-def panel(A,r):
+def panel(A,r,token=''):
  p=of(A,r);b='<section class="panel" id="negotiate"><h2>How much can we negotiate?</h2>'
  if not p:return b+'<p>No asking price is shown, so there is nothing to negotiate from yet. Ask the agent for a price guide.</p></section>'
  off=p['ask']-p['target']
  if p['far']:b+=f'<p class="lead">The asking price is well above what the sales support. Wait for a price cut, or offer no more than <strong>{M(p["walk"])}</strong>.</p>'
  else:b+=f'<p class="lead">Aim to pay about <strong>{M(p["target"])}</strong>, which is <strong>{M(off)} ({p["room"]:.0f}%) below</strong> the asking price of {M(p["ask"])}.</p>'
  b+='<div class="offers">'+''.join(f'<div class="{c}"><span>{n}</span><strong>{M(v)}</strong><small>{100*(1-v/p["ask"]):.0f}% below asking</small></div>' for n,v,c in(('First offer',p['first'],''),('Aim for',p['target'],'aim'),('Walk away above',p['walk'],'')))+'</div>'
- if p['hold']:b+='<p class="note"><strong>Do not offer yet.</strong> This home has an unresolved '+('flood or drainage warning' if any(w in (r.get('warn') or '').lower() for w in('flood','drainage')) else 'warning, shown at the top of this page')+'. Clear it with your solicitor and an insurer first, then use it to ask for more off.</p>'
+ if p['hold']:b+='<p class="note"><strong>Do not offer yet.</strong> This home has an unresolved '+('flood or drainage warning' if any(w in (r.get('warn') or '').lower() for w in('flood','drainage')) else 'warning')+'. Details are under <a href="#contract">What the contract says</a> or at the top of this page. Clear it with your solicitor and an insurer first, then use it to ask for more off.</p>'
  b+=f'<p><strong>Confidence: {p["conf"]}.</strong> The walk-away price is based on {p["basis"]}.</p><h3>Why these numbers</h3><ul>'+''.join(f'<li>{E(w)}</li>' for w in p['why'])
  if 387000<=p['target']<p['ask']<=1290000:
   s=duty(int(p['ask']))['conditional_first_home_aud']-duty(int(p['target']))['conditional_first_home_aud']
   if s>=1000:b+=f'<li>Paying {M(p["target"])} would also cut your stamp duty by about {M(round(s,-2))}, if you qualify for the first-home discount.</li>'
- q=D['pairs'];m=D['market'];b+='</ul>'+SP.panel(p['pressure'])
+ q=D['pairs'];m=D['market'];b+='</ul>'+SP.panel(p['pressure'])+(EV.auction_form(r,token) if token else '')
  return b+f'<p class="muted">We only have {q["n"]} past sales where we know both the asking price and the sold price ({q["period"]}). They sold a middle {-q["median_pct"]}% below the top of the guide. {q["at_or_below_4"]} sold at least 4% below, {q["at_or_below_7"]} sold at least 7% below, and {q["above_guide"]} sold above it. Sellers can refuse, and other buyers can push the price up. Market figures: <a href="{E(m["url"])}" rel="noreferrer" target="_blank">{E(m["source"])}</a> and <a href="{E(D["auctions"]["url"])}" rel="noreferrer" target="_blank">auction results</a>. This is an estimate, not advice.</p></section>'

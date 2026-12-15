@@ -13,6 +13,7 @@ Home Hunter ranks houses and townhouses for sale in Sydney and shows them on a l
 Good places to look in `preview_site/`:
 - `fair_value.py`: estimates value from registered sales, with a past-sales test and a confidence level
 - `outlook.py` and `macro.json`: loan, income needed and price outlook. Figures are dated and sourced
+- `seller.py`: seller-pressure signs (failed auctions, time, cuts, wording, purchase price). Private buyer notes are kept out of this repo
 - `negotiate.py` and `negotiation.json`: first offer, target and walk-away price
 - `plan_age.py` and `sold.py`: predicted building age and sold history
 - `server.py`, `glance.py`, `homes_map.py`: pages, cards and map

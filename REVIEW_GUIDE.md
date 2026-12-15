@@ -9,6 +9,7 @@ Home Hunter ranks houses and townhouses for sale in Sydney and shows them on a l
 | `twice_weekly/` | Scheduled search, price parsing, sales matching and enrichment |
 | top level `*.py` | Evidence collection, ranking (`home_review_agent.py`) and reports |
 | `tests/` | Tests for the top-level code |
+| `review_data/` | Homes table, written report and page screenshots. Use this to review the data and the look |
 
 Good places to look in `preview_site/`:
 - `fair_value.py`: estimates value from registered sales, with a past-sales test and a confidence level
@@ -19,6 +20,6 @@ Good places to look in `preview_site/`:
 - `plan_age.py` and `sold.py`: predicted building age and sold history
 - `server.py`, `glance.py`, `homes_map.py`: pages, cards and map
 
-Not in this copy: databases, downloaded listings, reports, evidence files, backups and the private research log. The site will not start without them, and tests that read them will fail. Review the code by reading it.
+Not in this copy: databases, downloaded listings, other reports, evidence files, backups and the private research log. The site will not start without them, and tests that read them will fail. Review the code by reading it.
 
 Known gaps: `preview_site/test_website.py` and `test_control_centre.py` still expect the old home page.

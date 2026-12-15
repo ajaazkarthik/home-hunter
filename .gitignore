@@ -29,3 +29,6 @@ __pycache__/
 .DS_Store
 *.bak*
 seller_notes.json
+
+# Reviewed snapshot that is meant to be published
+!review_data/homes.csv

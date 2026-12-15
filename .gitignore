@@ -1,0 +1,30 @@
+# Secrets and sign-ins
+.env
+.env.*
+*.pem
+*.key
+*secret*
+*token*.json
+*credential*
+*cookie*
+# Data, reports and personal research stay on the Mac
+data/
+evidence/
+reports/
+backups/
+*.sqlite*
+*.db
+*.csv
+*.pdf
+*.zip
+*.log
+MASTER_PROPERTY_RESEARCH.md
+analysis_baseline.json
+home_review_baseline.json
+fair_value.json
+# Generated
+__pycache__/
+*.pyc
+.venv*/
+.DS_Store
+*.bak*

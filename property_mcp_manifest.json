@@ -1,0 +1,596 @@
+[
+  {
+    "name": "nsw_property_site_context",
+    "description": "Exact NSW property address: official elevation, gradient, zoning, height, lot size, FSR and heritage. Saves previously unattempted government evidence to local property DB. Not legal clearance.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "fetch_missing": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "required": [
+        "address"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "nsw_property_recommendation_outcomes",
+    "description": "Read immutable recommendation snapshots and later observed outcomes for exact address; no assumption of sale from disappearance.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        }
+      },
+      "required": [
+        "address"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nsw_property_valuation_accuracy",
+    "description": "Read independent cohort evaluation of frozen exploratory reference ranges against later reported and registered prices; unavailable errors remain null.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nsw_property_dossier",
+    "description": "Read the latest published exact-property framework dossier, evidence and holds. Cached, not live availability or purchase clearance.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "address"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nsw_property_inventory",
+    "description": "Find current stored active candidate properties, optionally filter category and advertised lower price. Paginated, max 50; not live availability.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "enum": [
+            "house",
+            "townhouse",
+            "other"
+          ]
+        },
+        "max_price_aud": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nsw_property_price_history",
+    "description": "Read dated advertised campaign observations and exact registered sale history; includes source and staleness context.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "address"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nsw_property_ownership_costs",
+    "description": "Read actual advertised strata/council/water amounts and separate government tariff/rate scenarios, not verified bills.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "address"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nsw_property_area_title",
+    "description": "Read cached land/floor/strata area, title clues, strata-plan evidence and building-age indicators; not certified title.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "address"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nsw_property_neighbourhood",
+    "description": "Read cached crime, school, commute, station, flood and bushfire evidence, with scope and dates.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "address"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nsw_property_listing_evidence",
+    "description": "Read archived listing description and characteristics, exact campaign and capture date; no live portal access.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "address"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nsw_property_research_coverage",
+    "description": "Read current inventory counts and field-level coverage, including unknown and unavailable outcomes. No network calls.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nsw_property_valuation",
+    "description": "Private comparable-sales house benchmark with observed quartiles and retrospective validation; not a formal valuation. No strata valuation.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "address"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nsw_rental_benchmark",
+    "description": "Official NSW bond-lodgement benchmark by postcode, category and bedrooms; not an individual rent appraisal.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "address"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nsw_suburb_growth",
+    "description": "Equal-period suburb house sales median changes with settlement lag buffer, not individual capital growth.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "address"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nsw_suburb_demographics",
+    "description": "ABS 2021 SEIFA locality context; not individual characteristics or safety ratings.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "address"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nsw_property_comparables",
+    "description": "Private noncommercial registered-sales comparison for exact house and usable land area; includes dates and scope.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "address"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nsw_market_liquidity_summary",
+    "description": "Read the latest market liquidity database snapshot, source dates and coverage. No network or write.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nsw_market_liquidity_suburb",
+    "description": "Read stored market liquidity by exact suburb and optional dwelling type, including external dated selling time, selected sale counts, and registered title-class statistics.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "suburb": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "house",
+            "townhouse"
+          ]
+        }
+      },
+      "required": [
+        "suburb"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nsw_market_recent_sales",
+    "description": "Read selected reported sales, selling duration evidence and source dates. Not a complete market register.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "suburb": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "house",
+            "townhouse"
+          ]
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nsw_market_negotiation_opportunities",
+    "description": "Read cached active candidates by reduction count, optional suburb/type and upper asking guide. Signals not seller motivation.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "suburb": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "house",
+            "townhouse"
+          ]
+        },
+        "max_price_aud": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "min_reductions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nsw_market_registered_sales",
+    "description": "Read local government-derived registered Residence sales cache by exact suburb, days and title class. Cache endpoint and registration lag explicit. Strata is not townhouse-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "suburb": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "title_class": {
+          "type": "string",
+          "enum": [
+            "strata",
+            "non_strata"
+          ]
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "suburb"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nsw_property_full_assessment",
+    "description": "Read current family ranking assessment, unified campaign history, comparable sales, ownership costs, planning and market-liquidity evidence for exact address.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "address"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  }
+]

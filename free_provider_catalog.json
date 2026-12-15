@@ -1,0 +1,300 @@
+[
+  {
+    "id": "dropbee",
+    "name": "DropBee",
+    "url": "https://www.dropbee.au/",
+    "status": "PERSONAL_GUIDED_LIVE_PASS",
+    "role": "Price-drop discovery and personal cross-check",
+    "action": "Single public property page 1/5 Tenby St displayed dated price history $820k 17 Jun -> $750k 23 Nov, source updated 9 Dec; no current agent confirmation. Existing known reduction, not new alert. Personal guided checks only; no automated ingestion/commercial reuse.",
+    "docs": "https://www.dropbee.au/terms",
+    "access_policy": "ONGOING_FREE_WEB",
+    "reviewed_on": "2026-12-13",
+    "collection_policy": {
+      "terms_url": "https://www.dropbee.au/terms",
+      "terms_date": "2026-11-19",
+      "status": "WRITTEN_PERMISSION_REQUIRED",
+      "reason": "IP section restricts copying/reproduction and derivative works without permission; personal viewing permitted; no bulk archive authorization established.",
+      "alternate_source": "https://www.dropbee.au/data",
+      "reviewed_at": "2026-12-13T16:45:37+11:00"
+    }
+  },
+  {
+    "id": "knest",
+    "name": "Knest AI",
+    "url": "https://www.knest.ai/free-reports",
+    "status": "INDIVIDUAL_REPORT_ONLY_WRITTEN_PERMISSION_REQUIRED_FOR_BATCH",
+    "role": "NSW risk and valuation cross-check",
+    "action": "Previously verified individual free report; current terms explicitly prohibit automated or systematic manual collection at scale. No batch.",
+    "docs": "https://www.knest.ai/free-reports",
+    "access_policy": "ONGOING_FREE_WEB",
+    "reviewed_on": "2026-12-13",
+    "collection_policy": {
+      "terms_url": "https://www.knest.ai/disclaimer",
+      "terms_date": "2026-11-12",
+      "status": "WRITTEN_PERMISSION_REQUIRED",
+      "reason": "Clauses 6.2(b),(c) prohibit automated extraction and systematic manual collection at scale without written permission. Free individual reports are not authorization for a database batch.",
+      "alternate_source": "https://www.knest.ai/data-sources",
+      "reviewed_at": "2026-12-13T16:45:37+11:00"
+    }
+  },
+  {
+    "id": "propradar",
+    "name": "PropRadar",
+    "url": "https://propradar.com.au/",
+    "status": "FREE_BROWSER_LIVE_PASS_API_DISABLED",
+    "role": "Current listing, valuation, reported last sale",
+    "action": "Signed-in ongoing free browser exact address 16 Tyler St, guide $925k, prior $929950, indicative AVM ~$952k, 177 DOM; provider updated 17 Nov. Free fresh valuations 1/day and 5/month shown; not consumed. API remains disabled; premium reports excluded.",
+    "docs": "https://propradar.com.au/pricing",
+    "access_policy": "ONGOING_FREE_WEB",
+    "reviewed_on": "2026-12-13",
+    "collection_policy": {
+      "terms_url": "https://propradar.com.au/terms",
+      "terms_date": null,
+      "status": "CURRENT_API_KEY_REQUIRED",
+      "reason": "Section 5 restricts automated site/app access and bulk collection; section 8A specifically authorizes automated access and local storage under a current API key. Existing developer trial disabled; no authenticated current key verified.",
+      "alternate_source": "https://propradar.com.au/developers",
+      "reviewed_at": "2026-12-13T16:45:37+11:00"
+    }
+  },
+  {
+    "id": "proplo",
+    "name": "Proplo",
+    "url": "https://proplo.com.au/value/",
+    "status": "LIGHTPANDA_EXACT_VALUATION_LIVE_PASS",
+    "role": "Indicative NSW AVM",
+    "action": "Use guarded browser-route proplo-valuation for single exact NSW address. Live LightPanda and WebKit complete valuation matched native Jordan Springs; Blacktown LightPanda passed. Stable nonzero range and exact subject required. No scheduled bulk, paid access or commercial data reuse.",
+    "docs": "https://proplo.com.au/value/",
+    "access_policy": "ONGOING_FREE_WEB",
+    "reviewed_on": "2026-12-13"
+  },
+  {
+    "id": "mapview",
+    "name": "MapView",
+    "url": "https://mapview.ai/business",
+    "status": "ONGOING_FREE_API_KEY_PENDING",
+    "role": "Hazard, encumbrance and planning cross-check",
+    "action": "Partner API documentation currently redirects; confirm eligible data/report plan and quota before authenticated request. No verified key.",
+    "docs": "https://mapview.ai/business",
+    "access_policy": "RECURRING_FREE_QUOTA",
+    "reviewed_on": "2026-12-13",
+    "collection_policy": {
+      "terms_url": "https://mapview.ai/developers/co-branded-reports",
+      "terms_date": "2026-10-21",
+      "status": "AUTHORIZED_API_KEY_PENDING",
+      "reason": "Documented authenticated partner report API with monthly quota; personal eligibility and applicable quota not verified. Data API documentation redirected to co-branded reports; requalify before use. No key configured in current environment.",
+      "alternate_source": "https://mapview.ai/business",
+      "reviewed_at": "2026-12-13T16:45:37+11:00"
+    }
+  },
+  {
+    "id": "aiproperties",
+    "name": "AI Properties",
+    "url": "https://aiproperties.com.au/",
+    "status": "NSW_LIMITED_GUIDED",
+    "role": "NSW building orders; free Australia-wide calculators",
+    "action": "18 no-account free tools mainly calculators/WA; NSW building orders require account, NSW hazards paused. Use direct NSW government registers instead. No AI token/paid dependency.",
+    "docs": "https://aiproperties.com.au/",
+    "access_policy": "ONGOING_FREE_PARTIAL",
+    "reviewed_on": "2026-12-13"
+  },
+  {
+    "id": "propertyanalyser",
+    "name": "Property Analyser",
+    "url": "https://apps.apple.com/au/app/property-analyser/id6815447294",
+    "status": "IOS_MANUAL_ONLY",
+    "role": "NSW government-data cross-check",
+    "action": "Free NSW iOS app, no verified interface. Existing government-data framework is primary. App not live tested.",
+    "docs": "https://apps.apple.com/au/app/property-analyser/id6815447294",
+    "access_policy": "ONGOING_FREE_APP",
+    "reviewed_on": "2026-12-13"
+  },
+  {
+    "id": "propertyrove",
+    "name": "Property Rove",
+    "url": "https://propertyrove.com/pricing",
+    "status": "FREE_ADDRESS_REPORT_LIVE_PASS",
+    "role": "Flood, bushfire, schools and transport cross-check",
+    "action": "No-signup exact-address report 157 Bringelly Rd Kingswood. Flood not checked, council maps required, bushfire outside mapped areas, nearest station 1.8km/29min, schools and bus data. Cannot replace known council flood-control evidence. Paid Plus excluded.",
+    "docs": "https://propertyrove.com/pricing",
+    "access_policy": "ONGOING_FREE_PARTIAL",
+    "reviewed_on": "2026-12-13",
+    "collection_policy": {
+      "terms_url": "https://propertyrove.com/terms",
+      "terms_date": null,
+      "status": "AUTOMATED_COLLECTION_PROHIBITED",
+      "reason": "Automated copying, scraping and harvesting reports/data prohibited.",
+      "alternate_source": "https://propertyrove.com/data-sources",
+      "reviewed_at": "2026-12-13T16:45:37+11:00"
+    }
+  },
+  {
+    "id": "stmate",
+    "name": "StMate",
+    "url": "https://www.stmate.com.au/ai-property-search",
+    "status": "GUIDED_SEARCH_LIVE_PASS",
+    "role": "Alternative search and valuation",
+    "action": "Public Penrith 3+ bed townhouse search showed 9 advertised properties including Jamison Rd $800k–840k rounded. Distinguish StMate estimates from agent guides; verify first-party listing. No automated extraction or commercial reuse.",
+    "docs": "https://www.stmate.com.au/pricing",
+    "access_policy": "ONGOING_FREE_WEB",
+    "reviewed_on": "2026-12-13",
+    "collection_policy": {
+      "terms_url": "https://www.stmate.com.au/terms",
+      "terms_date": null,
+      "status": "WRITTEN_PERMISSION_REQUIRED",
+      "reason": "Automated scraping, crawling or extraction requires written consent.",
+      "alternate_source": null,
+      "reviewed_at": "2026-12-13T16:45:37+11:00"
+    }
+  },
+  {
+    "id": "houseseeker",
+    "name": "houseSEEKER",
+    "url": "https://houseseeker.com.au/",
+    "status": "EXCLUDED_NO_ONGOING_FREE_PLAN_VERIFIED",
+    "role": "Alternative discovery",
+    "action": "Published plans start $15/mo; free account marketing does not establish a recurring free search allowance. Remove from active research until proven otherwise.",
+    "docs": "https://houseseeker.com.au/pricing",
+    "access_policy": "PAID_OR_UNVERIFIED",
+    "reviewed_on": "2026-12-13"
+  },
+  {
+    "id": "propilot",
+    "name": "Propilot",
+    "url": "https://propilot.com.au/",
+    "status": "FREE_PLANNER_ONLY",
+    "role": "Inspection and personalised comparison",
+    "action": "Planner, map, suburb data and calculator ongoing free; AI insights/comparison and premium analysis free uses are finite. Exclude finite AI allowance, planner optional only.",
+    "docs": "https://propilot.com.au/",
+    "access_policy": "ONGOING_FREE_PARTIAL",
+    "reviewed_on": "2026-12-13"
+  },
+  {
+    "id": "propcompare",
+    "name": "PropCompare",
+    "url": "https://www.propcompare.com.au/pricing",
+    "status": "EXCLUDED_FINITE_LAUNCH_OFFER",
+    "role": "Environmental and land cross-check",
+    "action": "First 20 analyses only as launch offer, not recurring. No account or trial activation; exclude property-analysis integration.",
+    "docs": "https://www.propcompare.com.au/pricing",
+    "access_policy": "FINITE_ALLOWANCE",
+    "reviewed_on": "2026-12-13"
+  },
+  {
+    "id": "archistar",
+    "name": "Archistar",
+    "url": "https://www.archistar.ai/pricing/",
+    "status": "FREE_PLAN_CONFIRMED_EMAIL_REGISTRATION_PENDING",
+    "role": "Planning and feasibility",
+    "action": "Ongoing free plan verified; actual embedded registration UI requests email, no Google SSO control displayed. No account submitted; exact-address report untested. Paid plans/trials excluded.",
+    "docs": "https://www.archistar.ai/pricing/",
+    "access_policy": "ONGOING_FREE_WEB",
+    "reviewed_on": "2026-12-13",
+    "collection_policy": {
+      "terms_url": "https://www.archistar.ai/terms-au/",
+      "terms_date": null,
+      "status": "AUTOMATED_COLLECTION_PROHIBITED",
+      "reason": "Public user agreement restricts automatic scripts and automated collection; registration and exact property access unqualified.",
+      "alternate_source": null,
+      "reviewed_at": "2026-12-13T16:45:37+11:00"
+    }
+  },
+  {
+    "id": "soho",
+    "name": "Soho",
+    "url": "https://soho.com.au/",
+    "status": "GUIDED_FREE_DISCOVERY",
+    "role": "Alternative listing discovery",
+    "action": "Public indexed listing pages accessible; historical sold records returned, live coverage and freshness not established. Guided search only, no unrestricted scraping.",
+    "docs": "https://soho.com.au/",
+    "access_policy": "ONGOING_FREE_WEB",
+    "reviewed_on": "2026-12-13"
+  },
+  {
+    "id": "abora",
+    "name": "Abora",
+    "url": "https://abora.com.au/pricing",
+    "status": "NSW_COVERAGE_LIMITED",
+    "role": "Buyer preference benchmarking",
+    "action": "Free forever plan advertised; NSW exact-property coverage not established. Defer detailed NSW ingestion.",
+    "docs": "https://abora.com.au/pricing",
+    "access_policy": "ONGOING_FREE_PARTIAL",
+    "reviewed_on": "2026-12-13"
+  },
+  {
+    "id": "propwallet",
+    "name": "PropWallet",
+    "url": "https://propwallet.com.au/",
+    "status": "EXCLUDED_POST_PURCHASE_AND_TRIAL",
+    "role": "Portfolio management after purchase",
+    "action": "One property free forever; paid tiers offer 3-month trial. No relevance to current buyer discovery; no paid or trial features.",
+    "docs": "https://propwallet.com.au/",
+    "access_policy": "ONGOING_FREE_POST_PURCHASE",
+    "reviewed_on": "2026-12-13"
+  },
+  {
+    "id": "propertymate",
+    "name": "PropertyMate",
+    "url": "https://apps.apple.com/au/app/propertymate/id6752447179",
+    "status": "APP_ONLY_FREE_UNVERIFIED",
+    "role": "Lifestyle preference benchmark",
+    "action": "Lifestyle app listing verified, ongoing free allowance and live app function unverified. No active integration.",
+    "docs": "https://apps.apple.com/au/app/propertymate/id6752447179",
+    "access_policy": "UNVERIFIED",
+    "reviewed_on": "2026-12-13"
+  },
+  {
+    "id": "propestimate_propfr",
+    "name": "PropEstimate / PropFree",
+    "url": "",
+    "status": "IDENTITY_UNVERIFIED",
+    "role": "Unconfirmed",
+    "action": "No confidently verified intended Australian provider. Exclude from active integration.",
+    "docs": "",
+    "access_policy": "UNVERIFIED",
+    "reviewed_on": "2026-12-13"
+  },
+  {
+    "id": "rea_dots",
+    "name": "REA via ChatGPT Dots",
+    "url": "https://help.realestate.com.au/hc/en-us/articles/64998294339609-How-to-find-property-on-realestate-com-au-with-Meta-Muse-or-OpenAI-Dots",
+    "status": "CHATGPT_DIRECT_LIVE_PASS_DOT_MAC_UNVERIFIED",
+    "role": "First-party live discovery",
+    "action": "Direct ChatGPT connector passed. Accept lower guide for negotiation discovery; retain full range and mark upper cap breaches; do not relax strict purchase gate. Mac/Bunny unattended access unverified.",
+    "docs": "https://help.realestate.com.au/hc/en-us/articles/64998294339609-How-to-find-property-on-realestate-com-au-with-Meta-Muse-or-OpenAI-Dots",
+    "access_policy": "EXISTING_CONNECTOR",
+    "reviewed_on": "2026-12-13"
+  },
+  {
+    "id": "nsw_certificate_open_data",
+    "name": "NSW Planning Portal — public construction / occupation certificate data",
+    "url": "https://www.planningportal.nsw.gov.au/opendata/dataset/online-pcc-data-api",
+    "status": "COUNCIL_DATE_ID_QUALIFIED_ADDRESS_FILTER_IGNORED",
+    "role": "Building age supporting evidence; not a verified construction year",
+    "action": "Use nested filters header and /OC or /OnlineCC; bounded council/date pages and exact local address matching. Never infer year from approval or determination alone. No paid access. See live receipt.",
+    "docs": "https://www.planningportal.nsw.gov.au/opendata/dataset/online-pcc-data-api",
+    "access_policy": "PUBLIC_READ_ONLY_NO_KEY_PROBE; NO_PAID_SERVICE_OR_AUTOMATIC_FETCH",
+    "reviewed_on": "2026-12-13"
+  },
+  {
+    "id": "nsw_historical_imagery",
+    "name": "NSW historical imagery / Look Back NSW",
+    "url": "https://portal.spatial.nsw.gov.au/portal/home/item.html?id=048905b3b08f4e189cb5b18e0b34d47c",
+    "status": "TILES_RETRIEVED_VISUAL_REVIEW_REQUIRED",
+    "role": "Building-age supporting evidence",
+    "action": "Direct government historical tiles available; blank or stale imagery and incorrect roof match must not pass age gate.",
+    "docs": "https://portal.spatial.nsw.gov.au/portal/home/item.html?id=048905b3b08f4e189cb5b18e0b34d47c",
+    "access_policy": "GUIDED_OR_PUBLIC_OPEN_DATA_ONLY",
+    "reviewed_on": "2026-12-13"
+  },
+  {
+    "id": "commbank_insights",
+    "name": "CommBank Property Insights",
+    "url": "https://www.commbank.com.au/retail/netbank/home-buying/tools/property-insights",
+    "status": "PUBLIC_FORM_MANUAL_ONLY",
+    "role": "Building-age supporting evidence",
+    "action": "Public form accessible; linked Cotality terms prohibit automated extraction. Manual individual reports only; actual result not tested.",
+    "docs": "https://www.commbank.com.au/retail/netbank/home-buying/tools/property-insights",
+    "access_policy": "GUIDED_OR_PUBLIC_OPEN_DATA_ONLY",
+    "reviewed_on": "2026-12-13"
+  }
+]

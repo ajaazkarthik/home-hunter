@@ -1,0 +1,72 @@
+import hashlib, json, plistlib, re, sqlite3, tempfile, unittest
+from pathlib import Path
+from unittest.mock import patch
+from urllib.parse import urlencode
+import scheduler as sc
+from test_website import Website
+class Centre(Website):
+ def test_04_inventory(self):
+  for scope,n in [('current',1638),('history',4113)]:
+   ids=[]
+   for p in range(1,(n+74)//75+1):
+    s,b,_=self.req('GET','/inventory?'+urlencode({'scope':scope,'page':p}))
+    self.assertEqual(s,200);ids.extend(re.findall(r'href="/listing\?id=([^"]+)"',b))
+   self.assertEqual(len(ids),n);self.assertEqual(len(set(ids)),n)
+  for lid in ['153006160','152750108','122647762']:
+   s,b,_=self.req('GET','/listing?id='+lid);self.assertEqual(s,200);self.assertIn('Campaign price timeline',b);self.assertIn('Search captures',b)
+ def test_05_operations(self):
+  for path in ['/','/movements','/movements?scope=current&move=all','/movements?scope=history&move=all','/market','/coverage','/database','/database?db=vg&table=sales','/schedules','/job-log?job=search']:
+   s,b,_=self.req('GET',path);self.assertEqual(s,200,path)
+  for scope,n in [('assessed',768),('current',1638),('history',4113)]:
+   s,b,_=self.req('GET','/movements?scope='+scope+'&move=all');self.assertIn('Movement overview · '+str(n)+' records',b)
+  for db in ['main','age','intake','pipeline','audit','vg','vg_mirror','feedback']:
+   s,b,_=self.req('GET','/database?db='+db);self.assertEqual(s,200)
+  s,b,_=self.req('GET','/database?db=main&table=observations&column=listing_id&value=152750108');self.assertEqual(s,200)
+  s,b,_=self.req('GET','/database?db=main&table=not_a_table');self.assertEqual(s,404)
+ def test_06_schedule_noop(self):
+  s,b,_=self.req('GET','/schedules');self.assertEqual(s,200)
+  token=re.search(r'name="csrf" value="([^"]+)"',b)[1]
+  digest=sc.info('search')['digest'];before=sc.actual_calendar('search')
+  h={'Content-Type':'application/x-www-form-urlencoded'}
+  p=urlencode({'csrf':token,'job':'search','time':'05:20','day':['1','4'],'digest':digest,'confirm':'yes'},doseq=True)
+  s,b,_=self.req('POST','/schedule-change',p,h);self.assertEqual(s,200);self.assertIn('No changes needed',b)
+  self.assertEqual(sc.info('search')['digest'],digest);self.assertEqual(sc.actual_calendar('search'),before)
+  s,b,_=self.req('POST','/schedule-change',p.replace(token,'invalid'),h);self.assertEqual(s,403)
+class Schedule(unittest.TestCase):
+ def test_calendars(self):
+  current={k:sc.info(k) for k in sc.JOBS}
+  daily=sc.build('05:20',['0','1','2','3','4','5','6']);self.assertEqual(daily,{'Hour':5,'Minute':20})
+  sc.validate_calendars('search',daily,current)
+  with self.assertRaises(ValueError):sc.validate_calendars('search',sc.build('07:20',['1']),current)
+  with self.assertRaises(ValueError):sc.build('24:00',['1'])
+ def test_apply_and_rollback(self):
+  for fail in (False,True):
+   with tempfile.TemporaryDirectory() as tmp:
+    root=Path(tmp);ag=root/'agents';ag.mkdir()
+    orig={k:sc.path(k).read_bytes() for k in sc.JOBS}
+    for k,v in orig.items():(ag/(sc.JOBS[k][0]+'.plist')).write_bytes(v)
+    loaded=set(sc.JOBS); failed=[False]
+    def info(k):
+     raw,d=sc.read(k)
+     return dict(schedule=d['StartCalendarInterval'],digest=hashlib.sha256(raw).hexdigest(),loaded=k in loaded,state='not running')
+    def actual(k):return sc.normal_calendar(sc.read(k)[1]['StartCalendarInterval'])
+    def run(args,check=True):
+     k='search'
+     if args[0]=='bootout':loaded.discard(k)
+     if args[0]=='bootstrap':
+      if fail and not failed[0]:failed[0]=True;raise RuntimeError('Injected bootstrap failure')
+      loaded.add(k)
+    with patch.multiple(sc,ROOT=root,AGENTS=ag,info=info,actual_calendar=actual,run=run):
+     h=hashlib.sha256(orig['search']).hexdigest();new=['0','1','2','3','4','5','6']
+     # Existing configured program paths refer to actual project, not patched root.
+     with patch.object(sc,'read',side_effect=lambda k:(sc.path(k).read_bytes(),plistlib.loads(sc.path(k).read_bytes()))):
+      if fail:
+       with self.assertRaises(RuntimeError):sc.apply('search','05:20',new,h,'yes')
+       self.assertEqual(sc.path('search').read_bytes(),orig['search'])
+      else:
+       msg=sc.apply('search','05:20',new,h,'yes');self.assertIn('Every day',msg)
+       self.assertEqual(actual('search'),(5,20,set(range(7))))
+       self.assertTrue(list((root/'backups/website_schedule_changes').glob('*.plist')))
+      self.assertIn('search',loaded)
+      for k in ('weekly','alerts'):self.assertEqual(sc.path(k).read_bytes(),orig[k])
+if __name__=='__main__':unittest.main(verbosity=2)

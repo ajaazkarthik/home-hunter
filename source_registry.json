@@ -1,0 +1,279 @@
+[
+  {
+    "id": "rea_alerts",
+    "name": "REA first-party listing email",
+    "mode": "ChatGPT-guided connected Gmail export",
+    "file": "rea_saved_search_alerts_latest.json",
+    "date": "latest_email",
+    "period_days": 1,
+    "coverage": "Guided connected Gmail: all four saved-search categories reconciled against same-day manifest (House, Map Area, Map Area (1), Western Sydney). On 22 Nov 2026 16 messages since Nov 16, from both owner accounts, verified imported. Still NOT unattended full-market coverage."
+  },
+  {
+    "id": "domain",
+    "name": "Domain active listing feed",
+    "mode": "Blocked / approval required",
+    "file": null,
+    "coverage": "No licensed API key; no direct automated portal requests"
+  },
+  {
+    "id": "builder",
+    "name": "Builder catalogue pages",
+    "mode": "Live public catalogue collector",
+    "file": "builder_catalogue_current.json",
+    "date": "generated",
+    "period_days": 8,
+    "coverage": "Six configured Firstyle, Masterton, Crystele and Domaine pages; not entire market"
+  },
+  {
+    "id": "builder_research",
+    "name": "Other builders / completed homes",
+    "mode": "Dated source-linked observations",
+    "file": "new_build_observations.json",
+    "date": "observed_on",
+    "period_days": 14,
+    "coverage": "OpenLot, REA and other builder sources not independently automated"
+  },
+  {
+    "id": "parcel",
+    "name": "NSW Spatial Services",
+    "mode": "Live official API",
+    "file": "nsw_official_parcels_current.json",
+    "date": "checked_on",
+    "period_days": 8,
+    "coverage": "Selected exact property addresses, not legal title"
+  },
+  {
+    "id": "transit",
+    "name": "Transport for NSW journey planner",
+    "mode": "Live credentialed API",
+    "file": "tfnsw_commute_evidence.json",
+    "date": "checked_on",
+    "period_days": 8,
+    "coverage": "Planned trips to central Parramatta, not actual peak commute"
+  },
+  {
+    "id": "rail_hazard",
+    "name": "TfNSW stations, OSM walking routes, NSW planning hazards",
+    "mode": "Live public / credentialed APIs",
+    "file": "hazard_rail_current.json",
+    "date": "generated",
+    "period_days": 8,
+    "coverage": "Matched address points; no legal clearance or station entrance audit"
+  },
+  {
+    "id": "vg",
+    "name": "NSW Valuer General-derived sale archive",
+    "mode": "Automated mirror refresh",
+    "file": "valuer_general_sales_20261117.json",
+    "date": "mirror_date",
+    "period_days": 14,
+    "coverage": "Residence sale history, subject localities; not all historic years or legal valuation"
+  },
+  {
+    "id": "crime",
+    "name": "BOCSAR incident counts",
+    "mode": "Live government download",
+    "file": "crime.json",
+    "date": "fetched",
+    "period_days": 8,
+    "coverage": "Recorded suburb counts by year; not complete street-level crime"
+  },
+  {
+    "id": "crime_rate",
+    "name": "Suburb crime rates",
+    "mode": "Dated observations",
+    "file": "crime_percapita_2026.json",
+    "date": "updated_on",
+    "period_days": 90,
+    "coverage": "Third-party derived rates with historic population denominator"
+  },
+  {
+    "id": "schools",
+    "name": "NSW school inventory",
+    "mode": "Live government download",
+    "file": "school_master.json",
+    "date": "fetched_at",
+    "period_days": 8,
+    "coverage": "School directory only, ICSEA not performance"
+  },
+  {
+    "id": "school_results",
+    "name": "School performance evidence",
+    "mode": "Dated observations",
+    "file": "school_performance_evidence.json",
+    "date": "as_of",
+    "period_days": 180,
+    "coverage": "Specific schools, exact catchments unverified"
+  },
+  {
+    "id": "parks",
+    "name": "Council park amenities",
+    "mode": "Dated observations",
+    "file": "parks.json",
+    "date": "park_date",
+    "period_days": 90,
+    "coverage": "Selected published park facts; no automatic comprehensive quality ratings"
+  },
+  {
+    "id": "market",
+    "name": "Suburb market evidence",
+    "mode": "Live source refresh",
+    "file": "market.json",
+    "date": "fetched",
+    "period_days": 8,
+    "coverage": "Provider sample; not statewide"
+  },
+  {
+    "id": "locality",
+    "name": "Broad suburb discovery",
+    "mode": "Live refresh / dated locality cache",
+    "file": "suburb_discovery_universe.json",
+    "date": "as_of",
+    "period_days": 8,
+    "coverage": "NSW locality universe, not active listings"
+  },
+  {
+    "id": "age",
+    "name": "Construction year evidence",
+    "mode": "Dated source-linked observations",
+    "file": "new_home_age_research_20261117.json",
+    "date": "checked_on",
+    "period_days": 365,
+    "coverage": "Individual reported years; no general unrestricted age API, not inferred from sale date"
+  },
+  {
+    "id": "history",
+    "name": "Older property-specific sales",
+    "mode": "Dated source-linked observations",
+    "file": "additional_sale_history_20261117.json",
+    "date": "observed_on",
+    "period_days": 365,
+    "coverage": "Reported specific sale history, unverified anomalous transfers separated"
+  },
+  {
+    "id": "crosscheck",
+    "name": "Property cross-source and valuations",
+    "mode": "Dated observations",
+    "file": "cross_source_evidence_20261117.json",
+    "date": "collected_on",
+    "period_days": 14,
+    "coverage": "Price, valuation models, comparable sales and risk notes; not automated provider subscription"
+  },
+  {
+    "id": "attached",
+    "name": "Townhouse/apartment profile research",
+    "mode": "Dated source-linked observations",
+    "file": "attached_dwelling_evidence.json",
+    "date": "checked_on",
+    "period_days": 14,
+    "coverage": "Exact-unit history, advertised type/layout, price and age; alternate title aliases explicitly noted"
+  },
+  {
+    "id": "free_spatial",
+    "name": "NSW Education catchments, BOCSAR hotspots, Spatial Services POI",
+    "mode": "Live official downloads and spatial query",
+    "file": "free_spatial_evidence.json",
+    "date": "generated",
+    "period_days": 14,
+    "coverage": "Matched property coordinates only; current/future zones, 11 hotspot layers; facility locations and straight-line distances. Not legal or safety clearance."
+  },
+  {
+    "id": "proplo",
+    "name": "Proplo public valuation check",
+    "mode": "ChatGPT-guided public single-address lookup",
+    "file": "free_valuation_observations.json",
+    "date": "generated",
+    "period_days": 14,
+    "coverage": "One real property tested; conflicting estimate kept separate, derived from government sales, subject attributes not confirmed. No bulk API verified."
+  },
+  {
+    "id": "additional_free_sources",
+    "name": "Free website and open-data source validation",
+    "mode": "Guided verification and review queue",
+    "file": "free_source_review.json",
+    "date": "checked_on",
+    "period_days": 30,
+    "coverage": "Distinguishes proven collectors, guided/blocked options and unactivated alert channels; not an active listing feed."
+  },
+  {
+    "id": "bowerbird",
+    "name": "Bowerbird Analyst CSV",
+    "mode": "Guided public CSV export; automatic local join",
+    "file": "bowerbird_property_evidence.json",
+    "date": "retrieved_at",
+    "period_days": 30,
+    "coverage": "4542 statewide locality rows, exact unique suburb/postcode mapping. 2025 all-dwelling median, growth, crime, yield and PTAL proxies; source licence retained. Not exact property valuation or live listings."
+  },
+  {
+    "id": "propertylookup",
+    "name": "PropertyLookup exact-address profile",
+    "mode": "Guided single-address public report",
+    "file": "propertylookup_observations.json",
+    "date": "generated",
+    "period_days": 30,
+    "coverage": "Reported dwelling attributes and sale history from individually validated address profiles; conflicts preserved; map layers not imported."
+  },
+  {
+    "id": "buildingtrace",
+    "name": "BuildingTrace building records",
+    "mode": "Guided single-building public lookup",
+    "file": "buildingtrace_observations.json",
+    "date": "generated",
+    "period_days": 14,
+    "coverage": "Positive control SP110733 tested. Record/no-match distinct; first occupation certificate is not exact construction year. No match does not clear defects."
+  },
+  {
+    "id": "openlandfabric",
+    "name": "Open Land Fabric G-NAF geocoding",
+    "file": "openlandfabric_evidence.json",
+    "date": "evidence_date",
+    "period_days": 14,
+    "mode": "Documented public API; guided refresh",
+    "coverage": "12/14 address points matched; 4 building-level, 2 unresolved. Candidate legal identifiers are not title. Source attribution and G-NAF use restriction retained."
+  },
+  {
+    "id": "nsw_strata",
+    "name": "NSW Strata Search",
+    "file": "nsw_strata_observations.json",
+    "date": "evidence_date",
+    "period_days": 14,
+    "mode": "Guided official scheme search",
+    "coverage": "Three corroborated schemes; registration date, residential lots, reporting. Individual title and age not proved."
+  },
+  {
+    "id": "building_orders",
+    "name": "NSW Building Commission current orders",
+    "file": "nsw_building_order_observations.json",
+    "date": "evidence_date",
+    "period_days": 14,
+    "mode": "Guided official keyword search",
+    "coverage": "Three shortlist buildings searched; keyword-specific results, not clearance. Broad query returned additional results not fully reviewed."
+  },
+  {
+    "id": "knest",
+    "name": "Knest property preview",
+    "file": "knest_observations.json",
+    "date": "evidence_date",
+    "period_days": 14,
+    "mode": "Guided public report preview",
+    "coverage": "One real address validated. Detailed report requires free signup; no signup performed."
+  },
+  {
+    "id": "instant_reports",
+    "name": "Instant Property Reports",
+    "file": "instant_property_reports_attempts.json",
+    "date": "generated",
+    "period_days": 14,
+    "mode": "Public form tested; blocked",
+    "coverage": "Two unsuccessful form attempts; no data imported."
+  },
+  {
+    "id": "nsw_certificate_open_data",
+    "name": "NSW Planning Portal public certificate API (qualification probe)",
+    "file": "nsw_certificate_api_probe_current.json",
+    "date": "generated",
+    "period_days": 30,
+    "mode": "Direct public API; bounded council/year pages and local exact address match",
+    "coverage": "Nested filters qualified: CC 81, OC 158 in Blacktown Jan 2024; exact CC ID count 1; address filter ignored. OC determined date not guaranteed final issue date."
+  }
+]

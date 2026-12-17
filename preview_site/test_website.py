@@ -31,7 +31,10 @@ class Website(unittest.TestCase):
   seen={}
   for g in ('House','Townhouse','all','Under offer'):
    s,b,_=self.req('GET','/buyers?'+urlencode({'group':g}));self.assertEqual(s,200);seen[g]=b;self.assertIn('/property?key=',b)
-  self.assertIn('No offer suggested.',seen['Under offer']);self.assertNotIn('class="offer">Offer',seen['Under offer'])
+  # Under-offer homes keep the numbers we would have given (for comparing with the sale price), never a live offer.
+  self.assertIn('Under offer. We would have aimed for',seen['Under offer']);self.assertNotIn('class="offer">Offer',seen['Under offer'])
+  s,b,_=self.req('GET','/buyers?'+urlencode({'group':'every','sort':'yours'}));self.assertEqual(s,200);self.assertIn('Your rank 1 of ',b)
+  s,b,_=self.req('GET','/estimates');self.assertEqual(s,200);self.assertIn('Our numbers against what homes sold for',b)
  def test_02_detail(self):
   s,b,_=self.req('GET','/buyers?group=House');self.assertEqual(s,200)
   link=re.search(r'href="(/property\?[^"#]+)"',b).group(1).replace('&amp;','&')
@@ -45,7 +48,13 @@ class Website(unittest.TestCase):
    x=c.execute('select address,rank_at_review,group_at_review from feedback').fetchone();self.assertTrue(x[0]);self.assertEqual(x[2],'House')
   s,_,_=self.req('POST','/feedback',payload.replace(token,'bad'),h);self.assertEqual(s,403)
   s,_,_=self.req('POST','/feedback',payload,{**h,'Origin':'https://example.com'});self.assertEqual(s,403)
+  s,_,_=self.req('POST','/feedback',payload,{**h,'Origin':'null'});self.assertEqual(s,403)
   s,_,_=self.req('GET','/health',headers={'Host':'example.com'});self.assertEqual(s,403)
+ def test_02b_pages_let_browsers_send_origin(self):
+  # A no-referrer policy makes browsers send "Origin: null" on form posts, which the server refuses (16 Dec Forbidden bug).
+  import urllib.request
+  with urllib.request.urlopen(f'http://127.0.0.1:{self.port}/') as r:pol=r.headers.get('Referrer-Policy')
+  self.assertEqual(pol,'same-origin')
  def test_03_unknown(self):
   s,b,_=self.req('GET','/property?key=notfound');self.assertEqual(s,404)
 if __name__=='__main__':unittest.main(verbosity=2)

@@ -6,7 +6,7 @@
  function info(ps,go){
   const box=el("div","mappop");if(ps.length>1)box.append(el("p","many",ps.length+" homes here"));
   for(const p of ps.slice(0,12)){
-   const d=el("div","one"),h=el("a","name",(p.n?p.n+" · ":"")+p.t);h.href=p.u;d.append(h,el("strong","",p.s));if(p.d)d.append(el("span","",p.d));
+   const d=el("div","one"),h=el("a","name",(p.n?"Program’s rank "+p.n+" · ":"")+p.t);h.href=p.u;d.append(h,el("strong","",p.s));if(p.d)d.append(el("span","",p.d));
    if(p.sig&&ps.length===1){const w=el("div","sigs");for(const [n,l,v] of p.sig){const s=el("span","sig "+l);s.append(el("i"),document.createTextNode(" "+n+" "+v));w.append(s);}d.append(w);}
    for(const x of p.l||[])d.append(el("span","",x));
    if(p.q==="site")d.append(el("small","","Street number or development, not the exact unit"));

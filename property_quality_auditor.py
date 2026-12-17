@@ -59,6 +59,7 @@ def evidence(c,age,run,doc):
   cap=next((v for v in captures[k] if str(v['listing_id']) in ids and v['coverage']=='VISIBLE_MAIN_LISTING'),None)
   if not cap:cap=next((v for v in captures[k] if str(v['listing_id']) in ids),None)
   desc=cap['description'] if cap else (d['market'].get('listing_text') or '')
+  desc=desc if isinstance(desc,str) else ('' if desc is None else str(desc))
   refs=[dict(year=v.get('year'),reference=v.get('reference'),level=v.get('level')) for v in ages[k] if v.get('level') in ('reported','confirmed') and v.get('year')]
   ba=d.get('building_age') or {}
   if ba.get('year'):refs.append(dict(year=ba['year'],reference='Canonical dossier building-age evidence',level=ba.get('status')))

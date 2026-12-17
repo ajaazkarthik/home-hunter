@@ -9,25 +9,24 @@ def home(ask=800000,ev=(('2026-12-01','listed',0,0,''),),cut=0,**k):return dict(
 def val(e,c='Good'):return dict(est=e,low=e*.88,high=e*1.12,conf=c)
 class X(unittest.TestCase):
  def test_exact_figures(s):
-  # $800k, value $850k: base 4 less 1.2 for a low asking price = 2.8% room. Opening is 3 points lower.
-  p=N.plan(home(),val(850000),T);s.assertEqual((p['first'],p['target'],p['walk'],p['conf']),(750000,775000,800000,'Medium'))
-  # $800k, no estimate: the plain 4% discount, and no walk-away price.
-  p=N.plan(home(),None,T);s.assertEqual((p['first'],p['target'],p['walk'],p['conf']),(745000,770000,None,'Low'))
-  # $800k, value $750k: 4 + 3.33 = 7.33% room, but never above value less 4%.
-  p=N.plan(home(),val(750000),T);s.assertEqual((p['first'],p['target'],p['walk']),(700000,720000,720000))
+  # Calibrated 16 Dec 2026: aim 2% under the middle of the guide, open 4% under the aim,
+  # walk away at the top of the guide. Our value estimate no longer moves the offer.
+  for z in(val(850000),None,val(750000)):
+   p=N.plan(home(),z,T);s.assertEqual((p['first'],p['target'],p['walk'],p['conf']),(755000,785000,800000,'Medium'))
+  # A $950k to $1M range: the middle is $975k.
+  p=N.plan(home(lo=950000,hi=1000000),val(1144000,'Medium'),T);s.assertEqual((p['first'],p['target'],p['walk']),(915000,955000,1000000))
  def test_order_and_size(s):
   for a in(500000,800000,949950,1000000):
    for e in(.8,.95,1,1.1,1.25):
     for c in('Good','Medium','Low'):
      for h in((),('flood',)):
       p=N.plan(home(a),val(a*e,c),T,None,frozenset(h));s.assertTrue(.65*a<p['first']<p['target']<=a,p)
-      s.assertEqual(p['walk'] is None,c=='Low')
-      if p['walk']:s.assertTrue(p['target']<=p['walk']<=min(a,1000000))
- def test_no_usable_estimate_means_no_walk_away(s):
+      s.assertTrue(p['target']<=p['walk']<=min(a,1000000),p)
+ def test_value_does_not_move_the_offer(s):
   for z in(None,val(700000,'Low'),val(500000),val(1300000)):
-   p=N.plan(home(),z,T);s.assertIsNone(p['walk']);s.assertEqual(p['conf'],'Low');s.assertIn('no walk-away price',N.sure_of(p));s.assertEqual(p['wide'],z is not None and z['conf']!='Low')
+   p=N.plan(home(),z,T);s.assertEqual((p['first'],p['target'],p['walk']),(755000,785000,800000));s.assertEqual(p['wide'],z is not None and z['conf']!='Low')
  def test_pressure_adds_room(s):
-  a=N.plan(home(),val(850000),T);b=N.plan(home(ev=[('2026-08-01','listed',0,0,'')],cut=12),val(850000),T);s.assertLess(b['target'],a['target'])
+  a=N.plan(home(),val(850000),T);b=N.plan(home(ev=[('2026-08-01','listed',0,0,'')],cut=12),val(850000),T);s.assertLess(b['target'],a['target']);s.assertLess(b['walk'],a['walk'])
  def test_relisting_restarts_days(s):
   s.assertEqual(N.days_listed(home(ev=[('2026-04-08','listed',0,0,''),('2026-12-05','relisted',0,0,'')]),T),(10,False));s.assertEqual(N.days_listed(home(ev=[('2026-12-05','first REA',0,0,'')]),T),(10,True))
  def test_real_warning_lowers_walk_away(s):
@@ -48,3 +47,9 @@ class X(unittest.TestCase):
   s.assertIn('auction',N.blocked(home(auction=True),None,dict(outcome='postponed',auction_date='2026-12-12'),T))
  def test_no_price(s):s.assertIsNone(N.plan(home(None),val(8e5),T))
 if __name__=='__main__':unittest.main()
+
+class Kept(unittest.TestCase):
+ def test_every_home_gets_your_rank(s):
+  import prefrank as PR
+  rr=[dict(_key='a',g='Auction or open guide',active=True,_score=9,hi=900000,lo=900000,a='A'),dict(_key='b',g='House',active=True,_score=5,hi=800000,lo=800000,a='B'),dict(_key='c',g='Works or land',active=True,_score=99,hi=1,lo=1,a='C'),dict(_key='d',g='Under offer',active=True,_score=99,hi=1,lo=1,a='D')]
+  s.assertEqual(PR.apply(rr,rr[:3]),3);s.assertEqual([r['prank'] for r in rr],[1,2,3,None]);s.assertEqual(PR.word(rr[0]),'Your rank 1 of 3')

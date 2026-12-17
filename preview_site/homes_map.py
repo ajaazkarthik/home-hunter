@@ -41,6 +41,6 @@ def render(A,q):
  b='<div class="heading"><h1>Map of homes</h1></div><div class="chips">'+''.join(f'<a href="/map?homes={k}"'+(' class="on" aria-current="true"' if k==show else '')+f'>{t}</a>' for k,t in(('ranked','Ranked homes'),('all','All active homes')))+'</div>'
  b+=f'<p class="result-count">{len(on)} homes on the map'+(f' · {len(off)} without a confirmed position' if off else '')+'</p><section class="panel mapwrap">'+widget([pin(A,*x) for x in on],'Map of homes for sale','big',('Price','Travel','Crime','Schools'))
  import glance as G
- b+=G.key()+'<p class="muted">Tap a pin for details. Switch to Aerial at the top right of the map. The exact unit is not confirmed for some pins.</p></section>'
+ b+=G.key()+'<p class="muted">H3 or T2 on a pin is the program’s rank among houses or townhouses. Tap a pin for details. Switch to Aerial at the top right of the map. The exact unit is not confirmed for some pins.</p></section>'
  if off:b+='<details class="panel"><summary>Homes without a confirmed position ('+str(len(off))+')</summary>'+''.join('<p><a href="'+E(A.propurl(r['_key']))+'">'+E(r['a'])+'</a></p>' for r in off)+'</details>'
  return A.page('Map of homes',b)

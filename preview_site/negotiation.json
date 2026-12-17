@@ -2,4 +2,5 @@
  "pairs":{"n":15,"median_pct":-3.4,"at_or_below_4":6,"at_or_below_7":1,"above_guide":3,"period":"June to December 2026","pct":[-6.34,5.14,-4.71,-1.82,-4.55,-4.19,9.21,-3.77,-1.38,1.19,-1.37,-4.0,-1.06,-10.78,-3.37]},
  "market":{"discount":5.1,"discount_year_ago":3.0,"days":46,"days_year_ago":28,"period":"three months to October 2026","source":"Cotality figures reported by Property Planning Australia","url":"https://www.propertyplanning.com.au/post/sydney-property-market-update"},
  "auctions":{"sold_pct":44.1,"year_ago_pct":64.4,"period":"week to 12 December 2026","url":"https://propertyupdate.com.au/this-weekends-auction-results-what-happened-in-sydney-melbourne-brisbane-adelaide-canberra/"},
- "fall_ahead":0.04,"limit":1000000}
+ "fall_ahead":0.04,"limit":1000000,
+ "calibration":{"as_of": "2026-12-16", "n": 85, "period": "June to December 2026", "sale_vs_low": 1.1, "sale_vs_top": -3.4, "below_low": 29, "aim_less": 2, "first_gap": 4, "value_miss": 8, "guide_miss": 2, "source": "reports/offer_calibration_20261216/ (analyse.py, bt.py, grid.py) on monitor_liquidity_sale_evidence sales with an REA guide before the sale; chosen on Jun-Oct sales, checked on Nov-Dec; report reports/offer_calibration_20261216.md"}}

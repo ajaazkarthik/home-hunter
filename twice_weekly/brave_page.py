@@ -42,7 +42,7 @@ on run argv
     repeat with w in windows
      set tabIDs to id of tabs of w
      repeat with t in tabIDs
-      if (contents of t) is wantId then
+      if ((contents of t) as text) is (wantId as text) then
        set theWin to w
        set theTab to tab id wantId of w
       end if
@@ -133,16 +133,20 @@ on run argv
 end run
 '''
 
+# Brave gives tab ids as text, so ids are compared as text (17 Dec 2026: the old integer compare never matched,
+# answered "absent" and left every working tab open). Only an REA tab is ever closed.
 CLOSE = r'''
 on run argv
- set wantId to (item 1 of argv) as integer
+ set wantId to (item 1 of argv) as text
  tell application id "com.brave.Browser"
   repeat with w in windows
-   set tabIDs to id of tabs of w
-   repeat with t in tabIDs
-    if (contents of t) is wantId then
-     if (URL of tab id wantId of w) starts with "https://www.realestate.com.au/" then close tab id wantId of w
-     return "closed"
+   repeat with t in tabs of w
+    if ((id of t) as text) is wantId then
+     if (URL of t) starts with "https://www.realestate.com.au/" then
+      close t
+      return "closed"
+     end if
+     return "not REA, left open"
     end if
    end repeat
   end repeat
@@ -330,16 +334,22 @@ def read(url, tab_id=0, quick=False):
     return tid, text, html
 
 def close(tab_id, restore_app=''):
+    """Close our working tab (REA only) and bring back the app that was in front. Returns 'closed', 'absent',
+    'not REA, left open', 'timeout' or '' (no tab)."""
+    res = ''
     if tab_id:
         try:
-            subprocess.run(['/usr/bin/osascript', '-', str(tab_id)], input=CLOSE, capture_output=True, text=True, timeout=30)
+            r = subprocess.run(['/usr/bin/osascript', '-', str(tab_id)], input=CLOSE, capture_output=True, text=True, timeout=30)
+            res = (r.stdout or '').strip() or ('error ' + (r.stderr or '').strip()[-120:])
+            _WIN.pop(tab_id, None)
         except subprocess.TimeoutExpired:
-            pass
+            res = 'timeout'
     if restore_app and restore_app != 'Brave Browser':
         try:
             subprocess.run(['/usr/bin/osascript', '-', restore_app], input=FRONT, capture_output=True, text=True, timeout=30)
         except subprocess.TimeoutExpired:
             pass
+    return res
 
 
 def ensure_saved_collection(wait=45):

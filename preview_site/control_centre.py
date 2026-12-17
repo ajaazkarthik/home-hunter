@@ -104,7 +104,7 @@ def inventory(q):
  body+='<div class="callout">Each listing ID opens its own source record. Multiple advertising campaigns can link to the same assessed dwelling. Absence from a newer search is not proof of sale, withdrawal or relisting.</div>'
  body+='<form class="filters" action="/inventory"><input type="hidden" name="scope" value="'+E(scope)+'"><label>Address, suburb or listing ID<input name="q" value="'+E(query)+'"></label><label>Dwelling type<select name="type">'+opt('','All types',typ)+''.join(opt(t,t.title(),typ) for t in types)+'</select></label><label>Assessment group<select name="group">'+opt('','All groups',group)+''.join(opt(g,A.TITLES.get(g,g)+' ('+str(n)+')',group) for g,n in groups.items())+'</select></label><label>Sort<select name="sort">'+''.join(opt(v,l,sort) for v,l in [('address','Address'),('price','Lowest guide'),('new','Last observed')])+'</select></label><button>Apply filters</button></form>'
  body+=pager('/inventory',q,len(rows),p,size)
- body+=table(['Address / listing ID','Type / layout','Guide','Assessment','Last observed'],[[link('/listing',r.get('address') or 'Address not published',id=r['listing_id'])+'<small class="subline">'+E(r['listing_id'])+'</small>',E(r.get('property_type') or 'Not available')+'<small class="subline">'+E('/'.join(str(r.get(k) or '–') for k in ('beds','baths','cars')) )+'</small>',E(guide(r.get('price_low'),r.get('price_high'))),link('/property',A.TITLES.get(r['group'],r['group'])+(' #'+str(r['rank']) if r['rank'] and r['group'] in ('House','Townhouse') else ''),key=r['key']) if r['key'] else E(r['group']),E(r.get('last_seen') or r.get('run_at'))] for r in visible])
+ body+=table(['Address / listing ID','Type / layout','Guide','Assessment','Last observed'],[[link('/listing',r.get('address') or 'Address not published',id=r['listing_id'])+'<small class="subline">'+E(r['listing_id'])+'</small>',E(r.get('property_type') or 'Not available')+'<small class="subline">'+E('/'.join(str(r.get(k) or '–') for k in ('beds','baths','cars')) )+'</small>',E(guide(r.get('price_low'),r.get('price_high'))),link('/property',A.TITLES.get(r['group'],r['group'])+(' · program’s rank '+str(r['rank']) if r['rank'] and r['group'] in ('House','Townhouse') else ''),key=r['key']) if r['key'] else E(r['group']),E(r.get('last_seen') or r.get('run_at'))] for r in visible])
  body+=pager('/inventory',q,len(rows),p,size)
  return A.page('Inventory',body)
 def record_dict(d):
@@ -232,17 +232,19 @@ def coverage():
  with closing(ro()) as c:
   s=state(c);fields=collections.defaultdict(dict)
   for f,st,n in c.execute('select field,status,count(*) from monitor_active_field_coverage where run_at=? group by field,status',(s['current_search_run'],)):fields[f][st]=n
-  hazards=collections.defaultdict(collections.Counter)
-  for f,p in c.execute('select field,payload from monitor_hazard_reconciliation'):
-   z=json.loads(p)
-   if z.get('review')==s['inventory_review_id']:hazards[f][z.get('code','R')]+=1
   d=decision_map(c,s);active=[a for g,h,a in d.values() if g!='Under offer'];ranked=[a for g,h,a in d.values() if g in ('House','Townhouse')]
+  # Review 2 (17 Dec): the summary was empty because it counted only recheck rows tagged with the current review id, and the
+  # recheck (15 Dec) predates each new daily review. Count the outcome stored on every current home's own assessment instead.
+  hazards=collections.defaultdict(collections.Counter)
+  for a in active:
+   for f in ('flood','bushfire'):hazards[f][((a.get('hazard_evidence') or {}).get(f) or {}).get('code') or 'R']+=1
+  rechk=c.execute("select max(json_extract(payload,'$.checked_at')) from monitor_hazard_reconciliation").fetchone()[0]
   n_year=sum(bool(a.get('year')) for a in active)
   n_rank_year=sum(bool(a.get('year')) for a in ranked)
   sources=[dict(x) for x in c.execute('select * from monitor_source_catalog')]
  body=title('Evidence coverage','Stored facts, available fields and source gaps. Unknown is not clearance.')
  body+='<div class="stats">'+stat(str(len(active)),'Active assessed dwellings','/buyers?group=all')+stat(str(n_year),'Reported construction years','/database?db=main&table=monitor_age_summary')+stat(str(n_rank_year),'Ranked homes with year','/buyers')+stat(str(len(fields)),'Tracked evidence fields','/database?db=main&table=monitor_active_field_coverage')+'</div>'
- body+=panel('Flood / bushfire recheck','<div class="dashboard-grid">'+''.join('<div><h3>'+E(f.title())+'</h3>'+V.countbars([('No point intersection',co['N'],'blue'),('Mapped intersection',co['H'],'up'),('Unresolved',co['R'],'unknown')])+'</div>' for f,co in sorted(hazards.items()))+'</div>'+table(['Layer','No point hit','Mapped hit','Unresolved'],[[E(f),E(co['N']),E(co['H']),E(co['R'])] for f,co in sorted(hazards.items())])+'<p class="muted">Current-review exact-point outcomes only; contract/council restrictions remain separate.</p>')
+ body+=panel('Flood / bushfire recheck','<div class="dashboard-grid">'+''.join('<div><h3>'+E(f.title())+'</h3>'+V.countbars([('No point intersection',co['N'],'blue'),('Mapped intersection',co['H'],'up'),('Not checked or unresolved',co['R'],'unknown')])+'</div>' for f,co in sorted(hazards.items()))+'</div>'+table(['Layer','No point hit','Mapped hit','Not checked or unresolved'],[[E(f),E(co['N']),E(co['H']),E(co['R'])] for f,co in sorted(hazards.items())])+'<p class="muted">Counted from each current home’s own stored map result ('+E(len(active))+' homes for sale, under-offer homes left out). Unresolved means the map was not checked or gave no answer at the home’s exact point: treat it as not checked and ask the council. Last full recheck of the NSW hazard maps: '+E((rechk or 'not recorded')[:10])+'. Contract and council-certificate findings are shown on each home’s page, not here.</p>')
  body+=panel('Field-by-field coverage',table(['Field','Stored status counts','Records'],[[link('/database',f.replace('_',' ').title(),db='main',table='monitor_active_field_coverage',column='field',value=f),'<div class="compact-bars">'+bars(sorted(st.items(),key=lambda x:-x[1]))+'</div>',E(sum(st.values()))] for f,st in sorted(fields.items())]))
  body+=panel('Source catalogue',table(['Database / source','Rows at last catalogue check','Checked','Purpose'],[[E(x['path']),E(x['row_count']),E(x['checked_at']),E(x['purpose'])] for x in sources]))
  return A.page('Evidence coverage',body)

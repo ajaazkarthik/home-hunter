@@ -18,7 +18,7 @@ class Review(unittest.TestCase):
  def test_limits(self):
   for x in self.pool:
    self.assertTrue(0<x['lo']<=x['hi']<=1000000)
-   self.assertTrue(0<x['trip']<=(60 if x['ty']=='townhouse' else 90))
+   self.assertTrue(0<x['trip']<=90)
    self.assertTrue(all(i>=v for i,v in zip(x['b'],(3,1,1))))
    self.assertTrue(x['year'] is None or (x['year']>=1996 and x['age'] in ('CONFIRMED','REPORTED')))
    self.assertFalse(x['works'] or x['status'] or x['inactive'] or x['hold'] or x['auction'])

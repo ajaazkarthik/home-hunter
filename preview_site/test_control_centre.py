@@ -28,9 +28,18 @@ class Centre(Website):
   digest=sc.info('search')['digest'];before=sc.actual_calendar('search')
   h={'Content-Type':'application/x-www-form-urlencoded','Origin':f'http://127.0.0.1:{self.port}'}
   p=urlencode({'csrf':token,'job':'search','time':'05:20','day':['1','4'],'digest':digest,'confirm':'yes'},doseq=True)
-  s,b,_=self.req('POST','/schedule-change',p,h);self.assertEqual(s,403)
+  s,b,_=self.req('POST','/schedule-change',p,h);self.assertEqual(s,400);self.assertIn('read-only',b)  # the form reaches its handler (16 Dec 2026 fix), and the test copy refuses
   self.assertEqual(sc.info('search')['digest'],digest);self.assertEqual(sc.actual_calendar('search'),before)
   s,b,_=self.req('POST','/schedule-change',p.replace(token,'invalid'),h);self.assertEqual(s,403)
+ def test_07_criteria_save_reaches_its_handler_and_is_read_only_in_tests(self):
+  import sys;sys.path.insert(0,str(Path(__file__).resolve().parent.parent))  # search_criteria lives in the project folder
+  import search_criteria as C
+  s,b,_=self.req('GET','/criteria');self.assertEqual(s,200)
+  token=re.search(r'name="csrf" value="([^"]+)"',b)[1];dg=re.search(r'name="digest" value="([^"]+)"',b)[1]
+  before=C.digest(C.read())
+  h={'Content-Type':'application/x-www-form-urlencoded','Origin':f'http://127.0.0.1:{self.port}'}
+  s,b,_=self.req('POST','/criteria-change',urlencode({'csrf':token,'digest':dg,'confirm':'yes'}),h);self.assertEqual(s,400);self.assertIn('read-only',b)
+  self.assertEqual(C.digest(C.read()),before)
 class Schedule(unittest.TestCase):
  def test_calendars(self):
   current={k:sc.info(k) for k in sc.JOBS}

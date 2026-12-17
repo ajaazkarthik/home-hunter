@@ -468,7 +468,7 @@ def render(j,prev):
  assert len(data)+j['counts']['duplicate']==sum(gate.values())
  assert len(set(x['k'] for x in D))==len(D)
  assert all((x['year'] is None or x['year']>=1996) and len(x['condition'])>=2 for x in D if x['group'] in ('House','Townhouse'))
- assert all(x['address_resolved'] and not x['inactive'] and x['hi']<=1000000 and not x['hold'] and not x['works'] and x['trip']<=(60 if x['group']=='Townhouse' else 90) and not x['auction'] for x in D if x['group'] in ('House','Townhouse'))
+ assert all(x['address_resolved'] and not x['inactive'] and x['hi']<=1000000 and not x['hold'] and not x['works'] and x['trip']<=90 and not x['auction'] for x in D if x['group'] in ('House','Townhouse'))
  missing=[html.unescape(z[3]) for z in prev if not any(z[0] in x['ids'] for x in D)]
  about=f"""<section class="web" id="audit"><small>AGENT RULES AND COVERAGE</small><h2>How the ranking works</h2>
  <p>Known pre-1996 homes remain outside preferred groups; missing or conflicting construction years are neutral, not eligibility gates. Homes need a numeric bounded guide within $1m, 3/1/1 or better, interior evidence, complete descriptions, acceptable planned travel and no blocking flags. A reported year remains subject to verification. Strata dates do not establish build years. Older dwellings, works, unconfirmed types, auctions, unresolved hazards and under-offer listings remain searchable separately. Unknown years remain clearly labelled; no age points are awarded or deducted for absence alone.</p>

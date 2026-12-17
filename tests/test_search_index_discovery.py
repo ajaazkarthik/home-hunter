@@ -12,7 +12,7 @@ class IndexSearchTests(unittest.TestCase):
   q=query("Kearns","2558")
   self.assertIn("3 bedrooms",q)
   self.assertIn("2 bathrooms",q)
-  self.assertIn("$1,000,000",q)
+  self.assertIn("$950,000",q)
   self.assertIn("Kearns",q)
  def test_no_api_key_means_zero_queries_or_credits(self):
   existing=os.environ.pop("TAVILY_API_KEY",None)

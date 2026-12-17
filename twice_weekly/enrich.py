@@ -26,7 +26,7 @@ CONDITION['structure'] = (CONDITION['structure'][0], CONDITION['structure'][1] +
 CONDITION['renovation'] = ('Renovation or as-is sale', r'renovator|\brenovate\b|handyman|needs? (?:some )?work|\btlc\b|\bas[ -]is\b|original condition|knock ?down|\bkdr\b|\bfibro\b|granny flat')
 from buyer_rules import WORKS, LIMIT
 CONDITION['construction'] = ('Construction, land or major work', WORKS.pattern)
-CONDITION['location'] = ('Flood, fire or easement words', r'(?<!light )(?<!lights )(?<!sun )(?<!sunshine )\bflood(?![ -]?li(?:gh)?t|(?:ed|ing|s)?\b[^.;]{0,40}\b(?:light|sun\w*)\b)|bush ?fire|easement')
+CONDITION['location'] = ('Flood, fire or easement words', r'flood|bush ?fire|easement')
 URGENT = [r'must (?:be )?sell', r'must be sold', r'urgent', r'motivated', r'relocat', r'deceased estate', r'mortgagee',
           r'executor', r'price (?:reduced|reduction|drop)', r'reduced', r'bring all offers', r'all offers',
           r'offers? (?:over|above|considered|invited)', r'priced to sell', r'quick sale', r'keen to sell',

@@ -15,9 +15,7 @@ def save(f,obj):
  f.parent.mkdir(parents=True,exist_ok=True)
  tmp=f.with_suffix(".tmp");tmp.write_text(json.dumps(obj,indent=2)+"\n",encoding="utf8");tmp.replace(f)
 def read(f):
- """A missing or empty optional file counts as no data. Damaged JSON still raises."""
- text=f.read_text(encoding="utf8") if f.exists() else ""
- return json.loads(text) if text.strip() else {}
+ return json.loads(f.read_text(encoding="utf8")) if f.exists() else {}
 def fetch(url):
  req=urllib.request.Request(url,headers={"User-Agent":"NSWFirstHomeHunter/1.0"})
  with urllib.request.urlopen(req,timeout=45) as res:return res.read(16000000)
@@ -132,23 +130,23 @@ def report():
  clear=read(D/"prepurchase_clearance_current.json")
  if clear:
   rows.append("<section><h2>Mandatory offer-readiness checks: commute, title and flood</h2><p>"+str(clear.get("houses_requiring_review",0))+" house records reviewed; "+str(clear.get("official_single_parcel_matches",0))+" government spatial lot matches, but ZERO registered title, council flood or two-direction peak work commutes cleared. "+'<a href="prepurchase_clearance.html">Open the property-level clearance matrix</a>'+ ". TfNSW requires your own Open Data API key; council 10.7 certificate and registered LRS instruments still require source documents.</p></section>")
- idx=read(D/"search_index_discovery_current.json")
+  idx=read(D/"search_index_discovery_current.json")
  if idx:
   rows.append("<section><h2>Optional broader indexed discovery</h2><p>"+str(idx.get("query_count_planned",0))+" NSW market and observed lead search areas planned using Tavily official search API, "+str(idx.get("query_count_completed",0))+" actually queried. "+'<a href="search_index_discovery.html">Open permitted search-index provider connection status</a>'+". Not a licensed complete current property listing feed.</p></section>")
- alternate=read(D/"alternative_listing_discovery_current.json")
+  alternate=read(D/"alternative_listing_discovery_current.json")
  if alternate:
   summ=alternate.get("summary",{})
   rows.append("<section><h2>Wider first-party and alternative listing discovery</h2><p>"+str(summ.get("deduplicated_properties",0))+" individually researched alternative portal observations added to the property-first queue; "+str(summ.get("price_and_layout_screen_house",0))+" advertise house/3-bed/2-bath/under-$950k but are NOT agent verified. "+'<a href="alternative_listing_discovery.html">Open alternative market search and subscribed-feed options</a>'+". Incoming licensed agency REAXML exports can also be imported with explicit permission. The weekly job does not currently fetch live listings from Homely, View, REA or Domain.</p></section>")
- govt=read(D/"additional_research_status_current.json")
+  govt=read(D/"additional_research_status_current.json")
  if govt:
   rows.append("<section><h2>Official NSW parcel and bank report diligence</h2><p>Public NSW Government address/parcel records now checked for "+str(len(govt.get("property_checks",[])))+" houses; exact lot and plan linked in "+'<a href="additional_research_sources.html">government property evidence and free bank-report access</a>'+". Police Bank CoreLogic PDF still requires owner consent/contact form and has not been retrieved.</p></section>")
- cross=read(D/"cross_source_assessment_current.json").get("meta",{})
+  cross=read(D/"cross_source_assessment_current.json").get("meta",{})
  if cross:
   rows.append("<section><h2>Cross-source verification</h2><p>"+str(cross.get("properties_assessed"))+" house-level studies; source disputes downgrade listing status and risky auction guides. "+'<a href="cross_source_assessment.html">Open full seven-site assessment</a>'+"</p></section>")
- feed=read(D/"property_first_candidates.json").get("summary",{})
+  feed=read(D/"property_first_candidates.json").get("summary",{})
  if feed:
   rows.append("<section><h2>PRIMARY PROPERTY-FIRST LISTINGS QUEUE</h2><p>"+str(feed.get("deduplicated_all_property_references"))+" personal property references; "+str(feed.get("house_prospects_not_ownership_certified"))+" advertised price/layout house prospects needing title, agent, safety and commute verification. "+'<a href="property_first_shortlist.html">Open property-first queue</a>'+". REA inbox alert snapshot is not refreshed unattended by Mac.</p></section>")
- wide=read(D/"discovery_coverage.json")
+  wide=read(D/"discovery_coverage.json")
  if wide:
   rows.append("<section><h2>Sydney-wide suburb discovery</h2><p>"+str(wide["published_median_suburbs"])+" Sydney house median suburbs scanned, "+str(wide["median_at_or_below_950k"])+" at or below $950k in one source and "+str(wide["known_property_lead_suburbs_above_median_cutoff_or_unpriced"])+" extra known house-lead suburbs. No suburb's 90-minute peak commute has been verified. "+'<a href="sydney_wide_discovery.html">Open full price + road commute report</a>'+"</p></section>")
  schools=read(D/"school_master.json")
@@ -185,10 +183,9 @@ def report():
   checks=["school","commute","flood","strata","parks","comps"]
   flag=listing_verification(r)
   rows.append("<tr><td>"+esc(r["address"])+"</td><td>"+esc(r["beds"])+"</td><td>"+money(r["guide_low"])+" – "+money(r["guide_high"])+"</td><td>"+esc(r.get("status",""))+"</td><td>"+flag+"</td><td><a href='"+esc(r["url"])+"'>Open</a></td></tr>")
- rows.append("</table></section><section><h2>Cross-provider price-guide conflicts</h2><p>Observations are time-stamped; different provider estimates or guides are NOT proof of a price reduction. Verify agent status before relying on a listing.</p><table><tr><th>Address</th><th>Source</th><th>Guide range</th><th>Status</th><th>Observed</th></tr>")
- guides=D/"guide_observations.csv"
- if guides.exists():
-  for x in csv.DictReader(guides.read_text(encoding="utf8").splitlines()):
+  rows.append("</table></section><section><h2>Cross-provider price-guide conflicts</h2><p>Observations are time-stamped; different provider estimates or guides are NOT proof of a price reduction. Verify agent status before relying on a listing.</p><table><tr><th>Address</th><th>Source</th><th>Guide range</th><th>Status</th><th>Observed</th></tr>")
+ with (D/"guide_observations.csv").open(newline="") as source_file:
+  for x in csv.DictReader(source_file):
    rows.append("<tr><td>"+esc(x["property"])+"</td><td><a href='"+esc(x["url"])+"'>"+esc(x["source"])+"</a></td><td>"+money(x["low"])+" – "+money(x["high"])+"</td><td>"+esc(x["status"])+"</td><td>"+esc(x["observed_at"])+"</td></tr>")
  rows.append("</table></section><section><h2>Exact-address checks required before offer</h2><ul>")
  urls=[("NSW School Finder","https://schoolfinder.education.nsw.gov.au/school-finder"),("ACARA My School","https://www.myschool.edu.au/"),("NSW Planning / flood","https://www.planningportal.nsw.gov.au/spatialviewer/"),("Transport NSW","https://transportnsw.info/trip"),("BOCSAR crime data","https://bocsar.nsw.gov.au/statistics-dashboards/open-datasets/criminal-offences-data.html"),("NSW home buyer support","https://www.nsw.gov.au/housing-and-construction/buying-and-selling-property/home-buying-assistance/first-home-buyers-assistance-scheme")]

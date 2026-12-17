@@ -2,7 +2,7 @@
 Run only via the temporary LaunchAgent com.priya.nsw-permission-probe so macOS shows its prompts
 for the same Python the scheduled jobs use. Presses no keys in any app except a harmless fn key."""
 import subprocess, datetime, pathlib
-log = pathlib.Path(__file__).resolve().parents[1]/'reports/permission_probe.log'
+log = pathlib.Path('/Users/priya/Projects/NSW_First_Home_Hunter/reports/permission_probe.log')
 def osa(s):
     r = subprocess.run(['/usr/bin/osascript', '-e', s], capture_output=True, text=True, timeout=120)
     return r.returncode, (r.stdout or r.stderr).strip()

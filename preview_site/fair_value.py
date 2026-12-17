@@ -14,7 +14,7 @@ D=lambda s:dt.date.fromisoformat(s[:10])
 def q_of(d):return d.year*4+(d.month-1)//3
 def key(u,h,b,t,s):return (u or '',h or '',b or '',t or '',s or '')
 class Model:
- def __init__(m,root,today,layouts):
+ def __init__(m,root,today,layouts,reported=()):
   m.today=today;m.lay=layouts;v=sqlite3.connect(f"file:{root/'data/search_twice_weekly/vg_sales.sqlite'}?mode=ro",uri=True)
   m.S=[];seen=set()
   for s,u,h,b,t,c,p,a,x,l in v.execute("select suburb,unit,house,street_base,street_type,contract,price,area,strata,legal from sales where purpose='Residence' and price between 250000 and 4000000 and contract>='2019' and house!=''"):
@@ -23,26 +23,47 @@ class Model:
    seen.add((k,c,p));d=D(c)
    if d>today:continue
    m.S.append(dict(k=k,d=d,p=p,a=a if a and a>0 else None,x=int(x or 0),plan=(l or '').split('/')[-1] if 'SP' in (l or '') else None))
-  v.close();m.by=collections.defaultdict(list);m.sub=collections.defaultdict(list);m.st=collections.defaultdict(list);m.pl=collections.defaultdict(list)
+  v.close();m.add_reported(reported);m.by=collections.defaultdict(list);m.sub=collections.defaultdict(list);m.st=collections.defaultdict(list);m.pl=collections.defaultdict(list)
   for z in m.S:
    m.by[z['k']].append(z);m.sub[z['k'][4],z['x']].append(z);m.st[z['k'][4],z['k'][2],z['x']].append(z)
    if z['plan']:m.pl[z['plan']].append(z)
   for g in(m.by,m.sub,m.st,m.pl):
    for l in g.values():l.sort(key=lambda z:z['d'])
+ def add_reported(m,reported):
+  """Owner's choice, 17 Dec 2026 ("Count them"): sales reported by REA, Domain or his own auction notes count as comparable
+  sales until the NSW register lists them. A reported sale is dropped once the register holds a sale of the same home within
+  120 days, so no sale counts twice. Reported sales never feed the price index or the layout adjustments, and never stand in
+  as a home's own last sale. reported = [(key, date, price, area or None, strata 0/1 or None, label)]."""
+  reg=collections.defaultdict(list);plans=collections.defaultdict(collections.Counter)
+  for z in m.S:
+   reg[z['k']].append(z['d'])
+   if z['plan']:plans[z['k'][4],z['k'][2],z['k'][3],z['k'][1] if z['k'][0] else ''][z['plan']]+=1;plans[z['k'][4],z['k'][2],z['k'][3],'*'][z['plan']]+=1
+  m.reported=[]
+  for k,d,p,a,x,label in reported:
+   if not d or d>m.today or not 250000<=p<=4000000 or any(abs((d-e).days)<=120 for e in reg.get(k,[])):continue
+   if x is None:x=int(bool(k[0]))
+   plan=None
+   if x:
+    c=plans.get((k[4],k[2],k[3],k[1] if k[0] else ''))
+    if not c:
+     c=plans.get((k[4],k[2],k[3],'*'))   # townhouses with their own street numbers: use the street's plan when nearly all its strata sales share one
+     c=c if c and c.most_common(1)[0][1]>=.8*sum(c.values()) else None
+    plan=c.most_common(1)[0][0] if c else None
+   z=dict(k=k,d=d,p=p,a=a,x=x,plan=plan,rep=label);m.S.append(z);m.reported.append(z)
  def index(m,upto):
   """Quarterly log price index per title type from homes sold twice before `upto`, ignoring extreme changes."""
   out={}
   for x in(0,1):
    P=[]
    for l in m.by.values():
-    l=[z for z in l if z['x']==x and z['d']<upto]
+    l=[z for z in l if z['x']==x and z['d']<upto and not z.get('rep')]
     if x and not any((z['a'] or 0)>=150 for z in l) and m.lay.get(l[0]['k'] if l else None,(0,))[0]<3:continue
     for a,b in zip(l,l[1:]):
      y=(b['d']-a['d']).days/365.25;g=math.log(b['p']/a['p'])
      if y>=.5 and abs(g)<=.12+.11*y:P.append((q_of(a['d']),q_of(b['d']),g))
    q0=q_of(dt.date(2019,1,1));q1=q_of(upto)
    # The newest sales are still being registered. Stop the index at the last quarter with enough sales, then hold it level.
-   cnt=collections.Counter(q_of(z['d']) for z in m.S if z['x']==x and z['d']<upto);typical=stat.median(cnt.values())
+   cnt=collections.Counter(q_of(z['d']) for z in m.S if z['x']==x and z['d']<upto and not z.get('rep'));typical=stat.median(cnt.values())
    while q1>q0+4 and cnt[q1]<.3*typical:q1-=1
    P=[p for p in P if p[1]<=q1];n=q1-q0+1
    M=np.zeros((len(P)+n-2,n));Y=np.zeros(len(P)+n-2)
@@ -58,7 +79,7 @@ class Model:
   for x in(0,1):
    R=collections.defaultdict(list)
    for k,y in m.lay.items():
-    for z in m.by.get(k,[])[-1:]:
+    for z in [s for s in m.by.get(k,[]) if not s.get('rep')][-1:]:
      if z['x']==x and z['d']<upto and (z['a'] or x):R[k[4]].append([y[0],y[1],y[2],math.log(z['a']) if z['a'] and not x else 0,math.log(z['p'])+m.move(I,x,z['d'],upto)])
    A=[np.array(r,float)-np.median(np.array(r,float),axis=0) for r in R.values() if len(r)>=3]
    if not A:out[x]=np.zeros(4);continue
@@ -71,7 +92,7 @@ class Model:
   if not x and a1 and a2:v+=C[x][3]*max(-.7,min(.7,math.log(a1/a2)))
   return v
  def evidence(m,I,C,k,x,area,lay,at,plan=None):
-  ev={};own=[z for z in m.by.get(k,[]) if z['d']<at]
+  ev={};own=[z for z in m.by.get(k,[]) if z['d']<at and not z.get('rep')]
   plan=plan or next((z['plan'] for z in own if z['plan']),None);area=area or next((z['a'] for z in reversed(own) if z['a']),None)
   if own:
    z=own[-1];ev['own']=dict(v=math.log(z['p'])+m.move(I,x,z['d'],at),n=1,rows=[(z,math.log(z['p'])+m.move(I,x,z['d'],at))],age=(at-z['d']).days/365.25)
@@ -116,7 +137,7 @@ def backtest(m,W=None,start=dt.date(2025,1,1)):
  for i,c in enumerate(cuts):
   I=m.index(c);C=m.coefs(I,c);end=cuts[i+1] if i+1<len(cuts) else m.today
   for k,lay in m.lay.items():
-   l=[z for z in m.by.get(k,[]) if c<=z['d']<end]
+   l=[z for z in m.by.get(k,[]) if c<=z['d']<end and not z.get('rep')]
    if not l:continue
    z=l[-1];e=m.evidence(I,C,k,z['x'],z['a'],lay,z['d'],z['plan'])
    if e:res.append((k,z,e,math.log(z['p'])))
@@ -157,7 +178,8 @@ def bring_forward(I,u=None):
 def build(A,rr,st):
  import plan_age as PA,sold as S
  from twice_weekly import sales as T
- today=S.day(st['current_search_run']);L=load_layouts(A.ROOT,T.split_address);m=Model(A.ROOT,today,L);I=bring_forward(m.index(today));C=m.coefs(I,today);plans=S.load(A,rr,st)['plans'];out={}
+ import recentsales as RS
+ today=S.day(st['current_search_run']);L=load_layouts(A.ROOT,T.split_address);m=Model(A.ROOT,today,L,RS.for_model(A.ROOT));I=bring_forward(m.index(today));C=m.coefs(I,today);plans=S.load(A,rr,st)['plans'];out={}
  for r in rr:
   p=T.split_address(r['a'])
   if not p or r['g']=='Works or land':continue
@@ -172,12 +194,13 @@ def build(A,rr,st):
    for t in ev.get(n,{}).get('rows',[])[:8 if n!='area' else 6]:
     s=t[0]
     if any(q['a']==title(s['k']) and q['d']==str(s['d']) for q in rows):continue
-    rows.append(dict(kind='site' if n=='few' else n,a=title(s['k']),d=str(s['d']),p=s['p'],now=round(math.exp(t[1])),area=s['a'],lay=list(L[s['k']]) if s['k'] in L else None))
+    rows.append(dict(kind='site' if n=='few' else n,a=title(s['k']),d=str(s['d']),p=s['p'],now=round(math.exp(t[1])),area=s['a'],lay=list(L[s['k']]) if s['k'] in L else None,rep=s.get('rep')))
   out[r['_key']]=dict(est=round(math.exp(e),-3),low=round(math.exp(e-w),-3),high=round(math.exp(e+w),-3),conf=c,strata=x,area=area,lay=list(lay) if lay else None,ev={n:dict(v=round(math.exp(ev[n]['v']),-3),n=ev[n]['n'],known=ev[n].get('known')) for n in('own','site','area') if n in ev},rows=rows)
  return out
 def load(A,rr,st):
  import sold as S
- sig=[st['inventory_review_id'],(A.ROOT/'data/search_twice_weekly/vg_sales.sqlite').stat().st_mtime,Path(__file__).stat().st_mtime,(HERE/'market_update.json').stat().st_mtime]
+ import recentsales as RS
+ sig=[st['inventory_review_id'],(A.ROOT/'data/search_twice_weekly/vg_sales.sqlite').stat().st_mtime,Path(__file__).stat().st_mtime,(HERE/'market_update.json').stat().st_mtime,RS.signature(A.ROOT)]
  if _C.get('sig')==sig:return _C['v']
  f=HERE/'fair_value.json';v=None
  if f.exists():
@@ -205,7 +228,7 @@ def layout(l):return f'{l[0]} / {l[1]} / {l[2]}' if l else 'Not known'
 def panel(A,r):
  from html import escape as E
  M=lambda v:f'${v:,.0f}';z=of(A,r);b='<section class="panel" id="value"><h2>Is the price fair?</h2>'
- if not z:return b+'<p>There are not enough similar sales to estimate a fair price for this home.</p></section>'
+ if not z:return b+'<p>There are not enough similar sales to estimate a fair price for this home.</p>'+newer(A,r)+'</section>'
  l,w,g=verdict(r,z);ask=[v for v in(r['lo'],r['hi']) if v]
  b+=f'<p class="lead"><span class="sig {l}"><i aria-hidden="true"></i> <strong>{E(w)}</strong></span>'+(f". The asking price is <strong>{abs(g):.0f}% {'below' if g<0 else 'above'}</strong> our estimate of <strong>{M(z['est'])}</strong>." if g is not None else f". Our estimate is <strong>{M(z['est'])}</strong>.")+'</p>'
  lo=min([z['low']]+ask)*.95;hi=max([z['high']]+ask)*1.05;X=lambda v:20+(v-lo)/(hi-lo)*660
@@ -220,5 +243,11 @@ def panel(A,r):
  b+='<h3>Sales we compared</h3><div class="table-scroll"><table><thead><tr><th>Address</th><th>Sold</th><th>Price</th><th>Bed / bath / car</th><th>Land</th><th>Worth today, matched to this home</th></tr></thead><tbody>'
  b+=f"<tr class=\"me\"><td><strong>This home</strong></td><td>For sale</td><td>{M(sum(ask)/len(ask)) if ask else '–'}</td><td>{layout(z['lay'])}</td><td>{format(z['area'],'.0f')+' m²' if z['area'] else '–'}</td><td><strong>{M(z['est'])}</strong></td></tr>"
  tag={'own':'this home, last sale','site':'same complex' if z['strata'] else 'same street','area':'same suburb'}
- b+=''.join(f"<tr><td>{E(q['a'])}<small>{tag[q['kind']]}</small></td><td>{dt.date.fromisoformat(q['d']).strftime('%b %Y')}</td><td>{M(q['p'])}</td><td>{layout(z['lay'] if q['kind']=='own' and not q['lay'] else q['lay'])}</td><td>{format(q['area'],'.0f')+' m²' if q['area'] else '–'}</td><td>{M(round(q['now'],-3))}</td></tr>" for q in z['rows'])
- return b+'</tbody></table></div><p class="muted">Sold prices and land come from the NSW sales register. Layouts come from saved adverts and public sold listings. The last column moves each sale to today’s market, using published Sydney price changes for September to November 2026, and adjusts for known differences in size and layout. In tests on past sales, half the estimates were within about 8% of the real price. Condition, renovations and views are not included. This is not a valuation.</p></section>'
+ b+=''.join(f"<tr><td>{E(q['a'])}<small>{tag[q['kind']]}{', reported sale, not yet in the register' if q.get('rep') else ''}</small></td><td>{dt.date.fromisoformat(q['d']).strftime('%b %Y')}</td><td>{M(q['p'])}</td><td>{layout(z['lay'] if q['kind']=='own' and not q['lay'] else q['lay'])}</td><td>{format(q['area'],'.0f')+' m²' if q['area'] else '–'}</td><td>{M(round(q['now'],-3))}</td></tr>" for q in z['rows'])
+ return b+'</tbody></table></div><p class="muted">Sold prices and land come from the NSW sales register, plus newer sales reported by REA, Domain or your own auction notes, which count until the register lists them. Layouts come from saved adverts and public sold listings. The last column moves each sale to today’s market, using published Sydney price changes for September to November 2026, and adjusts for known differences in size and layout. In tests on past sales, half the estimates were within about 8% of the real price. Condition, renovations and views are not included. This is not a valuation.</p>'+newer(A,r)+'</section>'
+def newer(A,r):
+ """Newer street sales not yet in the register (recentsales.py). The estimate counts them until the register lists them (owner, 17 Dec 2026)."""
+ try:
+  import recentsales as RS,sold as S
+  rr,st=A.data();return RS.table(A,r,S.day(S.load(A,rr,st)['through']))
+ except Exception:return ''

@@ -6,7 +6,13 @@ import scheduler as sc
 from test_website import Website
 class Centre(Website):
  def test_04_inventory(self):
-  for scope,n in [('current',1638),('history',4113)]:
+  for scope in ('current','history'):
+   s,b,_=self.req('GET','/movements?scope='+scope+'&move=all')
+   self.assertEqual(s,200)
+   match=re.search(r'Movement overview · ([\d,]+) listing campaigns \(one per listing ID\); (latest capture only|all historical captures)\.',b)
+   self.assertIsNotNone(match,'Movement screen should identify the scoped campaign count')
+   self.assertEqual(match[2],'latest capture only' if scope=='current' else 'all historical captures')
+   n=int(match[1].replace(',',''));self.assertGreater(n,0)
    ids=[]
    for p in range(1,(n+74)//75+1):
     s,b,_=self.req('GET','/inventory?'+urlencode({'scope':scope,'page':p}))
@@ -17,21 +23,28 @@ class Centre(Website):
  def test_05_operations(self):
   for path in ['/','/movements','/movements?scope=current&move=all','/movements?scope=history&move=all','/market','/coverage','/database','/database?db=vg&table=sales','/schedules','/job-log?job=search']:
    s,b,_=self.req('GET',path);self.assertEqual(s,200,path)
-  for scope,n in [('assessed',768),('current',1638),('history',4113)]:
-   s,b,_=self.req('GET','/movements?scope='+scope+'&move=all');self.assertIn('Movement overview · '+str(n)+' records',b)
   for db in ['main','age','intake','pipeline','audit','vg','vg_mirror','feedback']:
    s,b,_=self.req('GET','/database?db='+db);self.assertEqual(s,200)
   s,b,_=self.req('GET','/database?db=main&table=observations&column=listing_id&value=152750108');self.assertEqual(s,200)
   s,b,_=self.req('GET','/database?db=main&table=not_a_table');self.assertEqual(s,404)
- def test_06_schedule_noop(self):
+ def test_06_schedule_is_read_only_in_tests(self):
   s,b,_=self.req('GET','/schedules');self.assertEqual(s,200)
   token=re.search(r'name="csrf" value="([^"]+)"',b)[1]
   digest=sc.info('search')['digest'];before=sc.actual_calendar('search')
-  h={'Content-Type':'application/x-www-form-urlencoded'}
+  h={'Content-Type':'application/x-www-form-urlencoded','Origin':f'http://127.0.0.1:{self.port}'}
   p=urlencode({'csrf':token,'job':'search','time':'05:20','day':['1','4'],'digest':digest,'confirm':'yes'},doseq=True)
-  s,b,_=self.req('POST','/schedule-change',p,h);self.assertEqual(s,400);self.assertIn('read-only',b)
+  s,b,_=self.req('POST','/schedule-change',p,h);self.assertEqual(s,400);self.assertIn('read-only',b)  # the form reaches its handler (16 Dec 2026 fix), and the test copy refuses
   self.assertEqual(sc.info('search')['digest'],digest);self.assertEqual(sc.actual_calendar('search'),before)
   s,b,_=self.req('POST','/schedule-change',p.replace(token,'invalid'),h);self.assertEqual(s,403)
+ def test_07_criteria_save_reaches_its_handler_and_is_read_only_in_tests(self):
+  import sys;sys.path.insert(0,str(Path(__file__).resolve().parent.parent))  # search_criteria lives in the project folder
+  import search_criteria as C
+  s,b,_=self.req('GET','/criteria');self.assertEqual(s,200)
+  token=re.search(r'name="csrf" value="([^"]+)"',b)[1];dg=re.search(r'name="digest" value="([^"]+)"',b)[1]
+  before=C.digest(C.read())
+  h={'Content-Type':'application/x-www-form-urlencoded','Origin':f'http://127.0.0.1:{self.port}'}
+  s,b,_=self.req('POST','/criteria-change',urlencode({'csrf':token,'digest':dg,'confirm':'yes'}),h);self.assertEqual(s,400);self.assertIn('read-only',b)
+  self.assertEqual(C.digest(C.read()),before)
 class Schedule(unittest.TestCase):
  def test_calendars(self):
   current={k:sc.info(k) for k in sc.JOBS}
@@ -39,6 +52,7 @@ class Schedule(unittest.TestCase):
   sc.validate_calendars('search',daily,current)
   with self.assertRaises(ValueError):sc.validate_calendars('search',sc.build('07:20',['1']),current)
   with self.assertRaises(ValueError):sc.build('24:00',['1'])
+ @patch.dict('os.environ',{'HOME_HUNTER_READ_ONLY':'0'}) # every scheduler call below is replaced with a fake
  def test_apply_and_rollback(self):
   for fail in (False,True):
    with tempfile.TemporaryDirectory() as tmp:

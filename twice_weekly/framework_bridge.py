@@ -291,7 +291,7 @@ def coverage(review_json=None):
     m = lambda d: d.get('market') or {}
     def commute_ok(d):
         c = d['fields'].get('commute', {}).get('value')
-        return bool(c) and d.get('category') in ('house','townhouse') and max(c) <= (60 if d['category']=='townhouse' else 90)
+        return bool(c) and d.get('category') in ('house','townhouse') and max(c) <= 90
     tests = {
         'price shown on REA': lambda d: bool(d['guide'].get('lower_aud')),
         'price history (guide ledger)': lambda d: any(g.get('low') for g in d['price_history']['guides']),
@@ -332,7 +332,7 @@ def coverage(review_json=None):
                 and str(n['summary'].get('verification', '')).startswith('ADDRESS_POINT_MATCHED') for n in d['notes'])]
     out['no_exact_commute'] = dict(homes=len(no_trip), no_nsw_address_point=len(no_point), in_owner_scope_pass=sum(scope(d) for d in no_trip),
                                    fit_other_limits=sum(other_limits(d) for d in no_trip),
-                                   fit_other_limits_and_suburb_travel_by_type=sum(other_limits(d) and d.get('category') in ('house','townhouse') and ((m(d).get('suburb_travel') or {}).get('minutes_one_way') or 999) <= (60 if d.get('category')=='townhouse' else 90) for d in no_trip),
+                                   fit_other_limits_and_suburb_travel_by_type=sum(other_limits(d) and d.get('category') in ('house','townhouse') and ((m(d).get('suburb_travel') or {}).get('minutes_one_way') or 999) <= 90 for d in no_trip),
                                    decisions={k: sum(d['decision'] == k for d in no_trip) for k in sorted({d['decision'] for d in no_trip})})
     sl = rep.get('suburb_level') or []
     out['suburb_level'] = dict(homes=len(sl), by_result={k: sum(x['owner_scope']['result'] == k for x in sl) for k in sorted({x['owner_scope']['result'] for x in sl})},

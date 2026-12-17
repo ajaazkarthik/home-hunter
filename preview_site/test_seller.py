@@ -17,4 +17,13 @@ class X(unittest.TestCase):
  def test_result_strength_depends_on_backing(s):
   f=lambda **k:S.rate(home(),5,False,**k)['points'];P=dict(B,source='published')
   s.assertEqual((f(auc=AU),f(result=B),f(result=B,auc=AU),f(result=P)),(1,1.5,3,3));s.assertEqual(f(result=dict(B,outcome='sold'),auc=AU),0)
+ def test_offers_close(s):
+  c=S.offers_close('Offers Closing Saturday 12th at 3pm\nnice home',T);s.assertEqual((c['line'],c['day']),('Offers Closing Saturday 12th at 3pm',D(2026,12,12)))
+  s.assertEqual(S.offers_close('Expressions of interest close 3 Jan',T)['day'],D(2027,1,3));s.assertIsNone(S.offers_close('Close to schools, all offers considered',T))
+  s.assertEqual(S.offers_close('Offers closing Tuesday 2nd',D(2026,12,28))['day'],D(2027,1,2))
+ def test_other_site_earlier_price(s):
+  w=(1049000,D(2026,12,14));f=lambda r,**k:S.rate(r,5,False,**k)['points']
+  s.assertEqual((f(home(950000),was=w),f(home(700000),was=w),f(home(1020000),was=w)),(1,2,0))
+  # An REA cut already counts; the other site's price is not added to it.
+  s.assertEqual(f(home(950000,cut=9.4),was=w),f(home(950000,cut=9.4)))
 if __name__=='__main__':unittest.main()

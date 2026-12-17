@@ -70,3 +70,64 @@ body{background:#eef3f5;color:#19313b}.brand{color:#164f4a}.stat{border-top:3px 
 /* AI recommended */
 .ailist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}.home.ai h2{font-size:19px}.home.gone{opacity:.7}.tax{margin:2px 0 8px;font-size:14px;color:#3f5664}.aiwhy{margin:10px 0 0}.aiwhy dt{font-weight:700;margin-top:10px}.aiwhy dd{margin:2px 0 0;line-height:1.5}
 @media(max-width:900px){.ailist{grid-template-columns:1fr}}
+
+.aifacts{list-style:none;margin:8px 0 0;padding:0}.aifacts li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--line)}.aifacts small{display:block;color:var(--muted)}.aifacts li>span:last-child{white-space:nowrap}
+
+.find{display:flex;gap:6px}.find input{min-width:0;width:190px;padding:8px 10px;border:1px solid #b8c8bf;border-radius:8px;font:inherit}.find button{padding:8px 12px}.follow{margin:0 0 14px}.panel.hold{border-left:4px solid #b4532a}@media(max-width:700px){.find{width:100%}.find input{flex:1;width:auto;font-size:16px}}
+
+.prank{margin:2px 0 6px;font-size:13px;font-weight:650;color:#1d4f6e}
+.airow{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding:10px 0}.airow p{margin:0;flex:1;min-width:0}.airow .rank{min-width:46px}.rank.off{background:var(--muted)}
+.shlink{align-self:flex-start;margin:0 0 12px}.shcard{border-top:3px solid #6b7c84}.shbadge{display:inline-block;background:#e8eef4;color:#2d4d6d;font-weight:750;font-size:13px;border-radius:6px;padding:3px 9px}.shnum{margin:2px 0;font-size:14px;color:#3c5059}.shnum b{color:var(--ink)}.shsold{border-top:3px solid #2d4d6d}.shcmp td:first-child{font-weight:650}.shmiss{color:var(--muted);font-size:13px}.shcmp small,.shnum small{display:block;color:var(--muted);font-size:12px}
+
+/* Daily changes quick read + AI read (17 Dec 2026) */
+.dc-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 14px}
+.dc-tile{background:#fff;border:1px solid var(--line);border-top:4px solid #278b87;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:3px;box-shadow:0 2px 10px #163b3910;min-width:0}
+.dc-tile span{font-size:13px;color:#4c6069;font-weight:650}
+.dc-tile strong{font-size:36px;line-height:1.05;letter-spacing:-.8px;font-variant-numeric:tabular-nums;color:#19313b}
+.dc-tile small{font-size:12px;color:#4c6069}
+.dc-tile.good{border-top-color:var(--accent)}.dc-tile.good strong{color:var(--accent)}
+.dc-tile.cut{border-top-color:var(--down)}.dc-tile.cut strong{color:var(--down)}
+.dc-tile.sold{border-top-color:var(--blue)}
+.dc-tile.trend{border-top-color:var(--amber)}
+.dc-ai{background:#fff;border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:12px;padding:16px 18px;margin:14px 0;box-shadow:0 2px 10px #163b3910}
+.dc-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dc-head .eyebrow{color:var(--blue)}
+.dc-badge{display:inline-block;font-weight:750;font-size:13px;border-radius:999px;padding:3px 11px}
+.dc-badge.down{background:#e3f5e9;color:#08743e}.dc-badge.up{background:#fce8e8;color:#af202c}.dc-badge.flat,.dc-badge.unknown{background:#edf1f3;color:#566870}
+.dc-headline{font-size:20px;font-weight:720;line-height:1.35;margin:10px 0 6px;letter-spacing:-.3px}
+.dc-ai h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#4c6069;margin:16px 0 4px}
+.dc-do,.dc-homes{padding-left:22px;margin:4px 0}
+.dc-do li,.dc-homes li{margin:8px 0}
+.dc-homes a{font-weight:700}
+.dc-homes small{display:block;color:#4c6069;font-size:13px}
+.dc-charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
+.dc-charts .panel{margin:0;min-width:0}
+.dc-charts h2{font-size:17px}
+.dc-chart{display:block;width:100%;max-width:520px;height:auto}
+.dc-chart text{font-size:12px;fill:#36505a}
+.dc-chart .num{font-weight:750;fill:#19313b}
+.dc-chart .hd{font-weight:700;fill:#4c6069;font-size:11px;text-transform:uppercase}
+.dc-bars{display:grid;gap:12px}
+.dc-bar{display:grid;grid-template-columns:minmax(110px,1.3fr) minmax(70px,1fr) 46px;align-items:center;gap:10px;font-size:14px}
+.dc-bar span{font-weight:650;min-width:0}
+.dc-bar small{display:block;font-weight:400;font-size:12px;color:#4c6069}
+.dc-bar svg{width:100%;height:12px}
+.dc-bar strong{text-align:right;font-variant-numeric:tabular-nums}
+#daily h3{font-size:14px;margin:14px 0 6px}
+@media(max-width:1000px){.dc-charts{grid-template-columns:1fr}}
+@media(max-width:620px){.dc-tiles{grid-template-columns:1fr 1fr;gap:8px}.dc-tile{padding:12px}.dc-tile strong{font-size:29px}.dc-headline{font-size:17px}.dc-ai{padding:14px}.dc-bar{grid-template-columns:minmax(0,1.4fr) minmax(50px,1fr) 40px;gap:8px}}
+/* Review 2 (17 Dec): every rank box names its rank; phone home page and menu take less room */
+.rank small{display:block;font-size:9.5px;font-weight:600;line-height:1.15;opacity:.9;max-width:66px;margin:0 auto 2px;letter-spacing:0}
+#market h3,#progtop h3{font-size:14px;margin:14px 0 6px}
+#aitop .airow p,#progtop .airow p,#mine .airow p{line-height:1.4}
+#warn p{margin:6px 0}
+@media(max-width:620px){
+ nav.top{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 10px;padding:10px 12px}
+ nav.top .find{grid-column:2;grid-row:1;width:auto;min-width:0}
+ nav.top .find input{width:100%;min-width:0}
+ nav.top>div{grid-column:1/-1;grid-row:2;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:4px 14px}
+ nav.top>div::-webkit-scrollbar{display:none}
+ nav.top>div>a,nav.top .more>summary{white-space:nowrap;flex:none}
+ nav.top .more>div{position:fixed;left:12px;right:12px;bottom:12px;top:auto;max-height:60vh;max-width:none}
+ #aitop .airow,#progtop .airow,#mine .airow{padding:8px 0}
+}

@@ -53,7 +53,10 @@ def links(c,s):
   out[lid].add(k)
  return out
 def decision_map(c,s):
- return {k:(g,json.loads(h),json.loads(a)) for k,g,h,a in c.execute('select dwelling_key,disposition,history,assessment from monitor_home_decisions where review_id=?',(s['inventory_review_id'],))}
+ out={k:(g,json.loads(h),json.loads(a)) for k,g,h,a in c.execute('select dwelling_key,disposition,history,assessment from monitor_home_decisions where review_id=?',(s['inventory_review_id'],))}
+ for k,z in A.G.S.recorded(A).items():
+  if k in out and z['year']<1996 and out[k][0] in ('House','Townhouse'):out[k]=('Older dwelling',)+tuple(out[k][1:])
+ return out
 def card_group(r,ln,dec):
  keys=ln.get(r['listing_id'],set());k=next(iter(keys)) if len(keys)==1 else None
  if k in dec:return dec[k][0],k
@@ -74,6 +77,7 @@ def home():
  body+=panel('Assessment groups',bars([(A.TITLES.get(g,g),groups[g]) for g in A.ORDER if groups[g]])+'<p class="muted">Group totals count assessed dwellings, not advertising campaigns. Historical listing IDs include older apartment searches and are not current stock.</p>')
  return A.page('Control centre',body)
 def inventory(q):
+ ranks={x['_key']:x['rank'] for x in A.data()[0]}
  scope=get(q,'scope','current');query=get(q,'q')[:120].strip();typ=get(q,'type');group=get(q,'group');sort=get(q,'sort','address');p=page_num(q);size=75
  with closing(ro()) as c:
   s=state(c);d=decision_map(c,s);ln=links(c,s);cards=card_scope(c,s);current={r['listing_id']:r for r in cards}
@@ -87,7 +91,7 @@ def inventory(q):
   for r in rows:
    r['present']=r['listing_id'] in current
    r['group'],r['key']=card_group(r,ln,d) if r['present'] else ('Not in latest capture',None)
-   r['rank']=d[r['key']][2].get('scorerank',0) if r['key'] else 0
+   r['rank']=ranks.get(r['key'],d[r['key']][2].get('scorerank',0)) if r['key'] else 0
   groups=collections.Counter(r['group'] for r in rows);types=sorted({(r.get('property_type') or 'Unknown').casefold() for r in rows})
   total_scope=len(rows)
   rows=[r for r in rows if (not query or query.casefold() in ((r.get('address') or '')+' '+(r.get('suburb') or '')+' '+r['listing_id']).casefold()) and (not typ or (r.get('property_type') or 'Unknown').casefold()==typ) and (not group or r['group']==group)]
@@ -100,7 +104,7 @@ def inventory(q):
  body+='<div class="callout">Each listing ID opens its own source record. Multiple advertising campaigns can link to the same assessed dwelling. Absence from a newer search is not proof of sale, withdrawal or relisting.</div>'
  body+='<form class="filters" action="/inventory"><input type="hidden" name="scope" value="'+E(scope)+'"><label>Address, suburb or listing ID<input name="q" value="'+E(query)+'"></label><label>Dwelling type<select name="type">'+opt('','All types',typ)+''.join(opt(t,t.title(),typ) for t in types)+'</select></label><label>Assessment group<select name="group">'+opt('','All groups',group)+''.join(opt(g,A.TITLES.get(g,g)+' ('+str(n)+')',group) for g,n in groups.items())+'</select></label><label>Sort<select name="sort">'+''.join(opt(v,l,sort) for v,l in [('address','Address'),('price','Lowest guide'),('new','Last observed')])+'</select></label><button>Apply filters</button></form>'
  body+=pager('/inventory',q,len(rows),p,size)
- body+=table(['Address / listing ID','Type / layout','Guide','Assessment','Last observed'],[[link('/listing',r.get('address') or 'Address not published',id=r['listing_id'])+'<small class="subline">'+E(r['listing_id'])+'</small>',E(r.get('property_type') or 'Not available')+'<small class="subline">'+E('/'.join(str(r.get(k) or '–') for k in ('beds','baths','cars')) )+'</small>',E(guide(r.get('price_low'),r.get('price_high'))),link('/property',A.TITLES.get(r['group'],r['group'])+(' #'+str(r['rank']) if r['rank'] and r['group'] in ('House','Townhouse') else ''),key=r['key']) if r['key'] else E(r['group']),E(r.get('last_seen') or r.get('run_at'))] for r in visible])
+ body+=table(['Address / listing ID','Type / layout','Guide','Assessment','Last observed'],[[link('/listing',r.get('address') or 'Address not published',id=r['listing_id'])+'<small class="subline">'+E(r['listing_id'])+'</small>',E(r.get('property_type') or 'Not available')+'<small class="subline">'+E('/'.join(str(r.get(k) or '–') for k in ('beds','baths','cars')) )+'</small>',E(guide(r.get('price_low'),r.get('price_high'))),link('/property',A.TITLES.get(r['group'],r['group'])+(' · program’s rank '+str(r['rank']) if r['rank'] and r['group'] in ('House','Townhouse') else ''),key=r['key']) if r['key'] else E(r['group']),E(r.get('last_seen') or r.get('run_at'))] for r in visible])
  body+=pager('/inventory',q,len(rows),p,size)
  return A.page('Inventory',body)
 def record_dict(d):
@@ -175,7 +179,9 @@ def movements(q):
  body+='<div class="tabs">'+link('/movements','Unified dwelling histories',scope='assessed')+link('/movements','Latest listing campaigns',scope='current')+link('/movements','All historical campaigns',scope='history')+'</div>'
  body+='<div class="callout">'+('Uses frozen DropBee history plus subsequent verified REA events from the canonical dwelling history. Relisting, increases, withdrawals and withheld/mixed changes are separate; a lower guide is not a sale price.' if scope=='assessed' else 'Raw listing-ID observations only. This is a separate scope, not added to the unified dwelling totals. Campaign counts can include repeated or overlapping source observations; do not treat them as confirmed unique seller events.')+'</div>'
  body+='<div class="dashboard-grid visual-grid">'+panel('Net lower-guide direction',V.donut(scope_rows)+V.legend())+panel('Recorded event groups',V.countbars([(label,n,k) for (label,n),k in zip(counts,('down','up','amber','flat'))])+'<p class="chart-caption">Event groups can overlap. Net direction is a separate calculation.</p>')+'</div>'+V.top_moves(scope_rows)
- body+='<p class="muted">Movement overview · '+str(total)+' records. Charts reflect address and status filters, before event/direction filtering. Negative price change is green; positive is red.</p>'
+ unit='assessed dwellings (exact-property histories)' if scope=='assessed' else 'listing campaigns (one per listing ID)'
+ scope_label=('active only, excluding under offer' if status=='active' else 'including under offer') if scope=='assessed' else ('latest capture only' if scope=='current' or status=='active' else 'all historical captures')
+ body+='<p class="muted">Movement overview · '+E(f'{total:,} {unit}; {scope_label}.')+' Latest search: '+E(s.get('current_search_run'))+'. Net change spans first to latest recorded guide, not the seven-day trend. Charts reflect address and status filters, before event/direction filtering. Negative price change is green; positive is red.</p>'
  body+='<form class="filters" action="/movements"><input type="hidden" name="scope" value="'+E(scope)+'"><label>Address / suburb<input name="q" value="'+E(query)+'"></label><label>Movement<select name="move">'+''.join(opt(v,l,move) for v,l in [('any','Any change'),('netdown','Net price decreases'),('netup','Net price increases'),('down','Any reduction event'),('up','Any increase event'),('other','Other changes'),('flat','No net change recorded'),('unknown','Unknown'),('all','All records')])+'</select></label><label>Scope<select name="status">'+opt('all','All in selected dataset',status)+opt('active','Active / latest capture only',status)+'</select></label><label>Sort<select name="sort">'+''.join(opt(v,l,sort) for v,l in [('drop','Most reductions'),('rise','Most increases'),('pct','Largest net lower-guide reduction %'),('pctup','Largest net price increase %')])+'</select></label><button>Apply filters</button></form>'
  body+=pager('/movements',q,len(rr),p,size)
  body+=table(['Property','Status','First / current lower guide','Cuts / rises / other','Net lower-guide change','Price history / latest change'],[[r['url'],E(A.TITLES.get(r['group'],r['group'])),E(money(r['initial']))+' → '+E(money(r['low']))+'<small class="subline">Upper: '+E(money(r['high']))+'</small>',E(str(r['drop'])+' / '+str(r['rise'])+' / '+str(r['other']))+('<small class="subline">'+E(r['current_cuts'])+' current-campaign cuts</small>' if r['current_cuts'] is not None else ''),V.change(r['pct'])+V.diverging(r['pct']),V.history(r['events'],small=True)+'<small class="subline">'+E(r['recent'])+'</small><details><summary>Full timeline</summary>'+V.history(r['events'])+history_table(r['events'])+'</details>'] for r in rr[(p-1)*size:p*size]])
@@ -228,17 +234,19 @@ def coverage():
  with closing(ro()) as c:
   s=state(c);fields=collections.defaultdict(dict)
   for f,st,n in c.execute('select field,status,count(*) from monitor_active_field_coverage where run_at=? group by field,status',(s['current_search_run'],)):fields[f][st]=n
-  hazards=collections.defaultdict(collections.Counter)
-  for f,p in c.execute('select field,payload from monitor_hazard_reconciliation'):
-   z=json.loads(p)
-   if z.get('review')==s['inventory_review_id']:hazards[f][z.get('code','R')]+=1
   d=decision_map(c,s);active=[a for g,h,a in d.values() if g!='Under offer'];ranked=[a for g,h,a in d.values() if g in ('House','Townhouse')]
+  # Review 2 (17 Dec): the summary was empty because it counted only recheck rows tagged with the current review id, and the
+  # recheck (15 Dec) predates each new daily review. Count the outcome stored on every current home's own assessment instead.
+  hazards=collections.defaultdict(collections.Counter)
+  for a in active:
+   for f in ('flood','bushfire'):hazards[f][((a.get('hazard_evidence') or {}).get(f) or {}).get('code') or 'R']+=1
+  rechk=c.execute("select max(json_extract(payload,'$.checked_at')) from monitor_hazard_reconciliation").fetchone()[0]
   n_year=sum(bool(a.get('year')) for a in active)
   n_rank_year=sum(bool(a.get('year')) for a in ranked)
   sources=[dict(x) for x in c.execute('select * from monitor_source_catalog')]
  body=title('Evidence coverage','Stored facts, available fields and source gaps. Unknown is not clearance.')
  body+='<div class="stats">'+stat(str(len(active)),'Active assessed dwellings','/buyers?group=all')+stat(str(n_year),'Reported construction years','/database?db=main&table=monitor_age_summary')+stat(str(n_rank_year),'Ranked homes with year','/buyers')+stat(str(len(fields)),'Tracked evidence fields','/database?db=main&table=monitor_active_field_coverage')+'</div>'
- body+=panel('Flood / bushfire recheck','<div class="dashboard-grid">'+''.join('<div><h3>'+E(f.title())+'</h3>'+V.countbars([('No point intersection',co['N'],'blue'),('Mapped intersection',co['H'],'up'),('Unresolved',co['R'],'unknown')])+'</div>' for f,co in sorted(hazards.items()))+'</div>'+table(['Layer','No point hit','Mapped hit','Unresolved'],[[E(f),E(co['N']),E(co['H']),E(co['R'])] for f,co in sorted(hazards.items())])+'<p class="muted">Current-review exact-point outcomes only; contract/council restrictions remain separate.</p>')
+ body+=panel('Flood / bushfire recheck','<div class="dashboard-grid">'+''.join('<div><h3>'+E(f.title())+'</h3>'+V.countbars([('No point intersection',co['N'],'blue'),('Mapped intersection',co['H'],'up'),('Not checked or unresolved',co['R'],'unknown')])+'</div>' for f,co in sorted(hazards.items()))+'</div>'+table(['Layer','No point hit','Mapped hit','Not checked or unresolved'],[[E(f),E(co['N']),E(co['H']),E(co['R'])] for f,co in sorted(hazards.items())])+'<p class="muted">Counted from each current home’s own stored map result ('+E(len(active))+' homes for sale, under-offer homes left out). Unresolved means the map was not checked or gave no answer at the home’s exact point: treat it as not checked and ask the council. Last full recheck of the NSW hazard maps: '+E((rechk or 'not recorded')[:10])+'. Contract and council-certificate findings are shown on each home’s page, not here.</p>')
  body+=panel('Field-by-field coverage',table(['Field','Stored status counts','Records'],[[link('/database',f.replace('_',' ').title(),db='main',table='monitor_active_field_coverage',column='field',value=f),'<div class="compact-bars">'+bars(sorted(st.items(),key=lambda x:-x[1]))+'</div>',E(sum(st.values()))] for f,st in sorted(fields.items())]))
  body+=panel('Source catalogue',table(['Database / source','Rows at last catalogue check','Checked','Purpose'],[[E(x['path']),E(x['row_count']),E(x['checked_at']),E(x['purpose'])] for x in sources]))
  return A.page('Evidence coverage',body)
@@ -248,18 +256,33 @@ def market(q):
   if not row:return A.page('Market','<h1>Market intelligence</h1><p>No liquidity receipt available.</p>')
   r=dict(row);p=json.loads(r['payload']);scope=r['run_id'];subs=[json.loads(x[0]) for x in c.execute('select payload from monitor_liquidity_suburb where run_id=?',(scope,))]
   sales=[json.loads(x[0]) for x in c.execute('select payload from monitor_liquidity_reconciled_sales where run_id=? order by sold_date desc',(scope,))]
-  examples=sales[:1]
- query=get(q,'q').casefold()[:120];kind=get(q,'type')
+
+ query=get(q,'q').casefold()[:120];kind=get(q,'type');mode=get(q,'evidence');evidence=mode in ('sales','liquidity')
  subs=[x for x in subs if (not query or query in str(x.get('suburb','')).casefold()) and (not kind or x.get('kind')==kind)]
  sales=[x for x in sales if (not query or query in str(x.get('address','')).casefold()) and (not kind or x.get('kind')==kind)]
  subs.sort(key=lambda x:(-int(x.get('filtered_active',0)),str(x.get('suburb'))))
  body=title('Market intelligence','Latest completed liquidity run · '+r['created_at'])
  body+='<div class="stats">'+stat(p.get('reported_sales','—'),'Distinct reported sales','/database?db=main&table=monitor_liquidity_reconciled_sales')+stat(p.get('registered_layout_verified_sample','—'),'Layout-qualified registered sales','/database?db=main&table=monitor_liquidity_registered_comparables')+stat(p.get('benchmark_rows','—'),'Qualified provider benchmarks','/database?db=main&table=monitor_liquidity_benchmarks')+stat(p.get('active_signals','—'),'Active negotiation signals','/database?db=main&table=monitor_liquidity_properties')+'</div>'
- body+=panel('Reported sales sample',V.countbars([(str(n)+' days',p.get('reported_sales_windows',{}).get(str(n),0),'blue') for n in (30,60,90)])+'<p>Registered cache through '+E(p.get('registry_latest'))+' · samples only, not complete market sales. No exact market-wide DOM estimate where evidence is insufficient.</p>')
- body+='<form class="filters" action="/market"><label>Suburb / address<input name="q" value="'+E(query)+'"></label><label>Property type<select name="type">'+opt('','All types',kind)+opt('house','House',kind)+opt('townhouse','Townhouse',kind)+'</select></label><button>Apply filters</button></form>'
+ body+=panel('Reported sales sample',V.countbars([(str(n)+' days',p.get('reported_sales_windows',{}).get(str(n),0),'blue') for n in (30,60,90)])+'<p>Latest contract date in the frozen NSW registry cache: '+E(p.get('registry_latest'))+' · samples only, not complete market sales. Search inventory and reported sales are samples, not whole-suburb totals. Days on market are not shown where evidence is insufficient.</p>')
+ body+='<form class="filters" action="/market">'+('<input type="hidden" name="evidence" value="'+E(mode)+'">' if evidence else '')+'<label>Suburb / address<input name="q" value="'+E(query)+'"></label><label>Property type<select name="type">'+opt('','All types',kind)+opt('house','House',kind)+opt('townhouse','Townhouse',kind)+'</select></label><button>Apply filters</button></form>'
  body+=panel('Most filtered active listings by suburb and type',V.countbars([(str(x.get('suburb'))+' · '+str(x.get('kind')),int(x.get('filtered_active',0)),'teal') for x in subs[:12]]))
- body+=panel('Suburb and dwelling-type liquidity',table(['Suburb','Type','Filtered active','Under offer','Benchmark','Evidence'],[[E(x.get('suburb')),E(x.get('kind')),E(x.get('filtered_active')),E(x.get('filtered_under_offer')),E(x.get('benchmark_display')), '<details><summary>Details</summary>'+record_dict(x)+'</details>'] for x in subs]))
- body+=panel('Reported sale evidence',table(['Address','Type','Reported price','Date','Evidence'],[[E(x.get('address')),E(x.get('kind')),E(money(x.get('price') or x.get('sold_price'))),E(x.get('sold_date') or x.get('date')),'<details><summary>Source records</summary>'+record_dict(x)+'</details>'] for x in sales]))
+ links='<p>'+link('/market','View suburb evidence ('+str(len(subs))+')',q=query,type=kind,evidence='liquidity')+' · '+link('/market','View reported sale evidence ('+str(len(sales))+')',q=query,type=kind,evidence='sales')+'</p>'
+ body+=links
+ if not evidence:
+  body+=panel('Suburb and dwelling-type liquidity',table(['Suburb','Type','Filtered active','Under offer','Benchmark'],[[E(x.get('suburb')),E(x.get('kind')),E(x.get('filtered_active')),E(x.get('filtered_under_offer')),E(x.get('benchmark_display'))] for x in subs[:12]])+'<p>First 12 matching groups. Source rows are loaded only when opened.</p>')
+  return A.page('Market intelligence',body)
+ sel=subs if mode=='liquidity' else sales
+ size=20;np=max(1,(len(sel)+size-1)//size);pg=min(page_num(q),np)
+ body+='<p class="muted">'+str(len(sel))+' matching rows · Page '+str(pg)+' of '+str(np)+'</p>'
+ nav=' · '.join(link('/market',label,q=query,type=kind,evidence=mode,page=str(x)) for label,x in [('Previous',pg-1),('Next',pg+1)] if 1<=x<=np)
+ if nav:body+='<p>'+nav+'</p>'
+ if mode=='liquidity':
+  subs=sel[(pg-1)*size:pg*size]
+  body+=panel('Suburb and dwelling-type liquidity',table(['Suburb','Type','Filtered active','Under offer','Benchmark','Evidence'],[[E(x.get('suburb')),E(x.get('kind')),E(x.get('filtered_active')),E(x.get('filtered_under_offer')),E(x.get('benchmark_display')), '<details><summary>Details</summary>'+record_dict(x)+'</details>'] for x in subs]))
+ else:
+  sales=sel[(pg-1)*size:pg*size]
+  body+=panel('Reported sale evidence',table(['Address','Type','Reported price','Date','Evidence'],[[E(x.get('address')),E(x.get('kind')),E(money(x.get('price') or x.get('sold_price'))),E(x.get('sold_date') or x.get('date')),'<details><summary>Source records</summary>'+record_dict(x)+'</details>'] for x in sales]))
+ if nav:body+='<p>'+nav+'</p>'
  return A.page('Market intelligence',body)
 DBS={'main':('Main property database','data/search_twice_weekly/listing_history.sqlite'),'age':('Building age evidence','data/building_age_cache.sqlite'),'intake':('Property due diligence','data/housing_intake.sqlite'),'pipeline':('Pipeline source receipts','data/pipeline_evidence.sqlite'),'audit':('Independent quality audit','data/property_quality_audit.sqlite'),'vg':('Registered government sales','data/search_twice_weekly/vg_sales.sqlite'),'vg_mirror':('Historical registry mirror (overlaps registry)','data/valuer_general/subject_suburbs_sales.sqlite'),'feedback':('Owner feedback','data/buyer_website_feedback.sqlite')}
 def dbpath(k):return A.ROOT/DBS[k][1]
@@ -303,7 +326,7 @@ def db_browser(q):
  body+='<p class="muted">Raw source tables may contain multiple dated observations and overlapping sources. Binary archives are represented by metadata; long fields have bounded previews. No edits or arbitrary SQL are accepted.</p>'
  return A.page('Database explorer',body)
 def dispatch(path,q,token):
- if path=='/':return home()
+ if path=='/':return A.G.home(A)
  if path=='/inventory':return inventory(q)
  if path=='/listing':return listing(q)
  if path=='/movements':return movements(q)

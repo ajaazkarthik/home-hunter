@@ -32,3 +32,13 @@ seller_notes.json
 
 # Reviewed snapshot that is meant to be published
 !review_data/homes.csv
+
+# Personal AI reports
+ai_runs/
+# Private or data files kept on the Mac (17 Dec 2026)
+mobile_access.json
+accuracy.json
+public_layouts.json
+school_scores_extra.json
+listing_photos/
+tests_tmp/

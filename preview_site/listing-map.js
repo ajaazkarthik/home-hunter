@@ -12,7 +12,7 @@
   for(const p of ps){
    const m=p.m,box=node("div");box.className="pin-detail";
    if(ps.length>1)box.append(node("h4",m.address));
-   box.append(node("p",m.kind+" · "+m.group+(m.rank?" #"+m.rank:"")),node("strong",m.pct+" · "+m.delta),node("p",m.initial+" → "+m.current),node("p",m.cuts+" cuts · "+m.rises+" rises · "+m.other+" other events"),node("small",m.quality));
+   box.append(node("p",m.kind+" · "+m.group+(m.rank?" · program’s rank "+m.rank:"")),node("strong",m.pct+" · "+m.delta),node("p",m.initial+" → "+m.current),node("p",m.cuts+" cuts · "+m.rises+" rises · "+m.other+" other events"),node("small",m.quality));
    const a=node("a","Open full property →");a.href=m.url;box.append(a);panel.append(box);
   }
  }

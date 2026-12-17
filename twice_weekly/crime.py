@@ -47,7 +47,13 @@ def build(refresh=False):
     pop = area.population()
     nsw_pop = sum(v[2] for v in pop.values())
     with zipfile.ZipFile(ZIP) as z:
-        reader = csv.DictReader(io.TextIOWrapper(z.open('SuburbData.csv'), encoding='utf-8-sig', newline=''))
+        # BOCSAR renames the CSV each quarter (SuburbData.csv, then SuburbData26Q3.csv in the Nov 2026 release),
+        # so take the one SuburbData*.csv inside instead of a fixed name (fix 16 Dec 2026).
+        names = [n for n in z.namelist() if n.lower().endswith('.csv') and n.rsplit('/', 1)[-1].lower().startswith('suburbdata')]
+        if len(names) != 1:
+            raise SystemExit(f'BOCSAR_FORMAT_CHANGED: expected one SuburbData*.csv in {ZIP.name}, found {z.namelist()}')
+        print('BOCSAR file', names[0], 'Last-Modified', lm, flush=True)
+        reader = csv.DictReader(io.TextIOWrapper(z.open(names[0]), encoding='utf-8-sig', newline=''))
         months = [f for f in reader.fieldnames if f[-4:].isdigit() and len(f) == 8][-12:]
         tot, core = {}, {}
         for row in reader:

@@ -69,31 +69,22 @@ def render(cc,q):
  valid=[r for r in rr if r['xy']];missing=[r for r in rr if not r['xy']]
  counts=V.net_counts(rr)
  body=cc.title('Individual property price-movement map','One marker per assessed dwelling with recorded movement · '+s['current_search_run'])
+ body+='<p class="muted">'+('Active assessed dwellings only, excluding under offer.' if cc.get(q,'status','all')=='active' else 'Assessed dwellings with a recorded movement, including under offer.')+' Net direction compares first and latest recorded lower guides; this is not a seven-day sample or a listing-campaign count.</p>'
  body+='<div class="stats">'+cc.stat(len(rr),'Movement records','#listing-map')+cc.stat(len(valid),'Mapped locations','#listing-map')+cc.stat(counts['down'],'Net price decreases','#listing-map')+cc.stat(counts['up'],'Net price increases','#listing-map')+'</div>'
  body+='<form action="/listing-map" class="filters listing-map-filters"><label>Address or suburb<input name="q" value="'+cc.E(cc.get(q,'q',''))+'"></label>'
  for name,label,default,options in [('move','Net direction','all',[('all','All recorded movements'),('down','Reductions only'),('up','Increases only'),('flat','No net change'),('unknown','Unknown')]),('type','Property type','all',[('all','All types'),('house','House'),('townhouse','Townhouse')]),('status','Availability','all',[('all','Include under offer'),('active','Active only')]),('location','Location confidence','all',[('all','All locations'),('exact','Exact address points'),('site','Site / development only'),('unmapped','Unmapped only')]),('min','Minimum absolute change','0',[(str(x),str(x)+'%') for x in (0,5,10,20)])]:
   body+='<label>'+label+'<select name="'+name+'">'+''.join(cc.opt(v,l,cc.get(q,name,default)) for v,l in options)+'</select></label>'
  body+='<button>Apply filters</button></form>'
- pts=[M.project(*r['xy']) for r in valid] or [(200,100),(850,600)]
- x0=min(x for x,y in pts)-40;y0=min(y for x,y in pts)-40;x1=max(x for x,y in pts)+40;y1=max(y for x,y in pts)+40
- w=max(x1-x0,(y1-y0)*1.35,100);h=max(y1-y0,w/1.35,75)
- full=f'{(x0+x1-w)/2:.3f} {(y0+y1-h)/2:.3f} {w:.3f} {h:.3f}'
- body+='<section class="panel suburb-map-panel"><div class="row"><h2>Where are the biggest price reductions?</h2><span class="map-coverage">'+str(len(valid))+' mapped · '+str(len(missing))+' unmapped</span></div><div class="map-toolbar"><div class="map-controls"><button type="button" data-map-action="in">+</button><button type="button" data-map-action="out">−</button><button type="button" data-map-action="reset">Fit all</button></div><span class="muted">Click a pin or cluster · drag to pan · zoom to separate nearby homes</span></div><div class="listing-map-layout"><div class="map-canvas"><svg id="listing-map" class="suburb-map" viewBox="'+full+'" data-full="'+full+'" role="group" aria-label="Property price movement map"><rect x="-5000" y="-5000" width="10000" height="10000" class="map-water"/>'
- for f in json.loads((M.HERE/'map_geometry.json').read_text())['features']:
-  body+='<path class="map-boundary" fill-rule="evenodd" d="'+M.paths(f['geometry'])+'"><title>'+cc.E(f['name'])+'</title></path>'
- for n,xy in M.locations().items():
-  if n not in ('parramatta','penrith','blacktown','liverpool','campbelltown','sydney','richmond','st marys','bankstown','windsor','katoomba'):continue
-  x,y=M.project(*xy);body+=f'<g class="map-reference"><circle cx="{x:.2f}" cy="{y:.2f}" r="2.5"/><text x="{x+5:.2f}" y="{y-5:.2f}">{cc.E(n.title())}</text></g>'
- for i,r in enumerate(valid):
-  x,y=M.project(*r['xy']);p=r['pct'];delta=r['lo']-r['initial'] if V.number(r['lo']) and V.number(r['initial']) and V.number(p) else None
-  radius=4+min(5,math.sqrt(abs(delta or 0)/10000))
-  url='/property?'+urlencode({'key':r['key']});label=r['address']+' · '+(f'{-p:+.2f}%' if V.number(p) else 'Unknown net change')
-  meta=dict(address=r['address'],kind=r['kind'],group=r['group'],rank=r['rank'],initial=cc.money(r['initial']),current=cc.guide(r['lo'],r['hi']),pct=f'{-p:+.2f}%' if V.number(p) else 'Unknown',delta=(('−' if delta<0 else '+' if delta>0 else '')+cc.money(abs(delta))) if delta is not None else 'Not available',cuts=r['cuts'],rises=r['rises'],other=r['other'],quality='Exact normalized address point' if r['quality']=='exact' else 'Development / street-number point; unit not verified',url=url,colour=colour(p))
-  body+=f'<a class="listing-pin {r["quality"]}" href="{cc.E(url)}" data-x="{x:.4f}" data-y="{y:.4f}" data-radius="{radius:.2f}" data-meta="{cc.E(json.dumps(meta))}" aria-label="{cc.E(label)}"><title>{cc.E(label)}</title><circle cx="{x:.4f}" cy="{y:.4f}" r="{radius:.2f}" fill="{colour(p)}"/></a>'
- body+='</svg></div><aside class="map-selection" id="listing-map-selection" aria-live="polite"><h3>Explore individual properties</h3><p>Click a marker to see the price change and property link. Overlapping markers group by screen position; zoom in or select from the cluster list.</p></aside></div><div class="legend listing-colours">'
+ import homes_map as HM
+ ps=[]
+ for r in valid:
+  p=r['pct'];delta=r['lo']-r['initial'] if V.number(r['lo']) and V.number(r['initial']) and V.number(p) else None
+  band=sum(abs(p)>=t for t in (5,10,20)) if V.number(p) and p else 0
+  ps.append(dict(y=round(r['xy'][1],6),x=round(r['xy'][0],6),c=('g' if p>0 else 'r')+str(band) if V.number(p) and p else 'none',r=6+min(6,math.sqrt(abs(delta or 0)/10000)),t=r['address'],s=(f'{-p:+.1f}%' if V.number(p) else 'Unknown change')+' · '+cc.money(r['initial'])+' to '+cc.guide(r['lo'],r['hi']),l=[f"{r['cuts']} cuts, {r['rises']} rises"],u='/property?'+urlencode({'key':r['key']}),g=HM.gmaps(r['address']),q=r['quality']))
+ body+='<section class="panel mapwrap" id="listing-map"><div class="row"><h2>Where are the biggest price reductions?</h2><span class="map-coverage">'+str(len(valid))+' mapped · '+str(len(missing))+' unmapped</span></div>'+HM.widget(ps,'Property price movement map','big')+'<div class="legend listing-colours">'
  for palette,label in ((GREENS,'Reduction'),(REDS,'Increase')):
   body+='<div><strong>'+label+'</strong><svg viewBox="0 0 160 16" width="160" height="16" aria-hidden="true">'+''.join(f'<rect x="{i*40}" y="0" width="40" height="16" fill="{col}"/>' for i,col in enumerate(palette))+'</svg><span> &lt;5% · 5–&lt;10% · 10–&lt;20% · ≥20%</span></div>'
- body+='</div><p class="chart-caption">Grey = unchanged net or unknown. Darker = larger percentage change; pin size reflects absolute lower-guide dollar movement. Dashed outline = site-level location, not exact unit. Clusters show count, not a combined price change. Local council outlines, not a street-navigation map.</p></section><script src="/listing-map.js" defer></script>'
+ body+='</div><p class="chart-caption">Grey = unchanged net or unknown. Darker = larger percentage change; pin size reflects absolute lower-guide dollar movement. Tap a pin for details.</p></section>'
  body+=cc.panel('All matching properties · largest net reduction first',cc.table(['Property','Original → current guide','Net change','Events','Location'],[[cc.link('/property',r['address'],key=r['key']),cc.E(cc.money(r['initial'])+' → '+cc.guide(r['lo'],r['hi'])),V.change(r['pct']),cc.E(f"{r['cuts']} cuts / {r['rises']} rises / {r['other']} other"),cc.E({'exact':'Exact address point','site':'Site-level only','unmapped':'Not mapped'}[r['quality']])] for r in rr]))
  if missing:body+=cc.panel('Unmapped — retained for review',''.join('<p>'+cc.link('/property',r['address'],key=r['key'])+' · '+V.change(r['pct'])+'</p>' for r in missing)+'<p>No reliable address or development point. No invented coordinates.</p>')
  return cc.A.page('Individual price movement map',body)

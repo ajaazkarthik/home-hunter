@@ -1,7 +1,7 @@
 """Allowlisted launchd calendar editor, backed up and verified before reporting success."""
 import datetime, hashlib, json, os, plistlib, re, subprocess, tempfile, threading
 from pathlib import Path
-ROOT=Path(__file__).resolve().parent.parent
+ROOT=Path(os.environ.get('HOME_HUNTER_ROOT') or next((p for p in (Path(__file__).resolve().parent.parent,) if (p/'data').is_dir()),Path.home()/'Projects/NSW_First_Home_Hunter'))
 HOME=Path.home(); AGENTS=HOME/'Library/LaunchAgents';DOMAIN=f'gui/{os.getuid()}'
 JOBS={
  'search':('com.priya.nsw-home-search-twice-weekly','Main property search',['/opt/homebrew/bin/python3',str(ROOT/'twice_weekly_search.py')]),

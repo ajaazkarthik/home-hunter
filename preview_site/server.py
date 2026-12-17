@@ -10,14 +10,20 @@ sys.path.insert(0,str(ROOT))
 from listing_facts import address_key
 import control_centre as cc
 import visuals as V
+import mine as MY
 import presentation as P
 import glance as G
 import outlook as OL
 import negotiate as NG
 import hazard as HZ
 import evidence as EV
+import contract_web as CW
 import homes_map as HM
 import ai_rank as AI
+import prefrank as PR
+import estimates as ES
+import soldhomes as SH
+import photo_check as PC
 cc.init(sys.modules[__name__])
 HERE=Path(__file__).resolve().parent
 REPORT=ROOT/'reports/family_home_review_current.html'
@@ -99,6 +105,7 @@ def data():
    r['_exact_location']=decisions.get(r['_key'],{}).get('address_resolved',False)
   G.S.school_extra(sys.modules[__name__],rr)
   G.S.apply_age(sys.modules[__name__],rr,st,decisions)
+  PR.apply(rr,AI.RV.every(rr))
   rr.sort(key=lambda r:(ORDER.index(r['g']) if r['g'] in ORDER else 999,r['rank'] or 9999,r['a'].casefold()))
   val=(rr,st);CACHE.update(sig=sig,value=val);return val
 def connect_feedback(path=FEEDBACK):
@@ -109,7 +116,7 @@ def connect_feedback(path=FEEDBACK):
 def init_feedback():
  with closing(connect_feedback()) as c,c:
   c.executescript("""CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY, property_key TEXT NOT NULL, address TEXT NOT NULL, listing_id TEXT, review_id TEXT, rank_at_review INTEGER, group_at_review TEXT, category TEXT NOT NULL, note TEXT NOT NULL, created_at TEXT NOT NULL, resolved_at TEXT, resolution TEXT); CREATE INDEX IF NOT EXISTS feedback_property ON feedback(property_key,created_at);""")
-  EV.init(c)
+  EV.init(c);MY.init(c);ES.init(c)
  os.chmod(FEEDBACK,0o600)
 def feedback_rows(k=None):
  with closing(connect_feedback()) as c:
@@ -126,10 +133,10 @@ def field(r,l):return next((str(v) for k,v in r['data'] if k==l),'Not available'
 def school(r):
  a=r.get('ratings') or [None,None];return ' / '.join(str(x) if x is not None else 'Not available' for x in a)
 def nav():
- main=[('/','Home'),('/ai','AI recommended'),('/buyers','Ranked homes'),('/map','Map'),('/suburbs','Suburbs'),('/movements','Price changes'),('/market','Market')]
- more=[('/auctions','Auction results'),('/listing-map','Price change map'),('/inventory','All listings'),('/coverage','Evidence'),('/criteria','Search criteria'),('/schedules','Schedules'),('/database','Database'),('/feedback','Feedback')]
+ main=[('/','Home'),('/ai','AI recommended'),('/mine','My homes'),('/buyers','Ranked homes'),('/map','Map'),('/suburbs','Suburbs'),('/movements','Price changes'),('/market','Market')]
+ more=[('/contracts','Property documents'),('/changes','Daily changes'),('/auctions','Auction results'),('/estimates','Our numbers vs sold'),('/listing-map','Price change map'),('/inventory','All listings'),('/coverage','Evidence'),('/criteria','Search criteria'),('/schedules','Schedules'),('/database','Database'),('/feedback','Feedback')]
  a=lambda z:''.join('<a href="'+h+'">'+t+'</a>' for h,t in z)
- return '<nav class="top"><a class="brand" href="/">Home Hunter</a><div>'+a(main)+'<details class="more"><summary>More</summary><div>'+a(more)+'</div></details></div></nav>'
+ return '<nav class="top"><a class="brand" href="/">Home Hunter</a><div>'+a(main)+'<details class="more"><summary>More</summary><div>'+a(more)+'</div></details></div><form class="find" action="/buyers" role="search"><input type="search" name="q" aria-label="Find a home by street or suburb" placeholder="Find a street or suburb"><button>Find</button></form></nav>'
 def page(title,body):return '<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+' | Home Hunter</title><link rel="stylesheet" href="/vendor/leaflet.css"><link rel="stylesheet" href="/style.css"></head><body>'+nav()+'<main>'+P.html_dates(body)+'</main><footer>Local only · No external publishing · Research, not purchase clearance.</footer></body></html>'
 def propurl(k):return '/property?'+urlencode({'key':k})
 def option(v,label,selected):return f'<option value="{esc(v)}"'+(' selected' if v==selected else '')+'>'+esc(label)+'</option>'
@@ -140,41 +147,54 @@ def summary_note(r):
  return r.get('warn') or 'Not individually assessed; see current screening reasons.'
 def landing(q):
  rr,st=data(); notes=feedback_rows(); per=collections.Counter(x['property_key'] for x in notes if not x['resolved_at'])
- active=[r for r in rr if r['g']!='Under offer'];cnt=collections.Counter(r['g'] for r in rr);query=q.get('q',[''])[0].strip()[:120];group=q.get('group',['ranked'])[0];budget=q.get('budget',[''])[0];sort=q.get('sort',['rank'])[0];has=q.get('feedback',[''])[0];location=q.get('location',[''])[0]
- filtered=[r for r in rr if (group=='all' and r['g']!='Under offer' or group=='ranked' and r['g'] in ('House','Townhouse') or group=='other' and r['g'] not in ('House','Townhouse','Under offer') or group==r['g']) and (not query or query.casefold() in r['a'].casefold() or query==badge(r)) and (budget not in ('800000','900000','1000000') or isinstance(r['hi'],(int,float)) and r['hi']<=int(budget)) and (not has or per[r['_key']]) and (not location or location=='review' and not r['_exact_location'] or location=='recovered' and bool(r['_location'].get('point')) or location=='street' and r['_location'].get('status')=='STREET_ONLY_MATCH')]
+ active=[r for r in rr if r['g']!='Under offer'];cnt=collections.Counter(r['g'] for r in rr);query=q.get('q',[''])[0].strip()[:120];group=q.get('group',['ranked'])[0];budget=q.get('budget',[''])[0];sort=q.get('sort',['rank'])[0];has=q.get('feedback',[''])[0]
+ if query and 'group' not in q:group='every'  # a search looks at every home, not only the ranked ones
+ location=q.get('location',[''])[0]
+ sold=SH.records(sys.modules[__name__]);pool=sold if group=='sold' else rr+sold if group=='every' else rr
+ filtered=[r for r in pool if (group in('every','sold') or group=='all' and r['g']!='Under offer' or group=='ranked' and r['g'] in ('House','Townhouse') or group=='other' and r['g'] not in ('House','Townhouse','Under offer') or group==r['g']) and (not query or query.casefold() in r['a'].casefold() or query==badge(r)) and (budget not in ('800000','900000','1000000') or isinstance(r['hi'],(int,float)) and r['hi']<=int(budget)) and (not has or per[r['_key']]) and (not location or location=='review' and not r['_exact_location'] or location=='recovered' and bool(r['_location'].get('point')) or location=='street' and r['_location'].get('status')=='STREET_ONLY_MATCH')]
+ if sort=='yours':filtered.sort(key=lambda r:(r['prank'] or 10**6,r['a']))
  if sort=='price':filtered.sort(key=lambda r:(r['lo'] or float('inf'),r['a']))
  if sort=='commute':filtered.sort(key=lambda r:(r['trip'] if r['trip'] is not None else float('inf'),r['a']))
  if sort=='reduction':filtered.sort(key=lambda r:(-(r.get('sig') or 0),r['a']))
- show=q.get('show',[''])[0];filtered=[r for r in filtered if G.keep(sys.modules[__name__],r,show)];total=len(filtered)
+ show=q.get('show',[''])[0];filtered=[r for r in filtered if ((not show) if r.get('_sold') else G.keep(sys.modules[__name__],r,show))];total=len(filtered)
  try:pg=max(1,min(int(q.get('page',['1'])[0]),(total+23)//24 or 1))
  except ValueError:pg=1
  filtered=filtered[(pg-1)*24:pg*24]
- out=[AI.switch('program')+'<div class="heading"><div><h1>Ranked homes</h1><p class="muted">Captured '+esc(st['current_search_run'][:10])+' · up to $1m · at least 3 bed, 1 bath, 1 car</p></div></div>'+G.chips(q,show)]
- out.append('<form class="filters" method="get" action="/buyers"><input type="hidden" name="location" value="'+esc(location)+'"><input type="hidden" name="show" value="'+esc(show)+'"><label>Address or suburb<input name="q" placeholder="e.g. Ermington, Bardia" value="'+esc(query)+'"></label><label>Group<select name="group">'+''.join(option(v,l,group) for v,l in [('ranked','All ranked homes'),('all','All active homes'),('other','Other active homes')]+[(g,TITLES[g]) for g in ORDER])+'</select></label><label>Upper asking price<select name="budget">'+''.join(option(v,l,budget) for v,l in [('','Any guide'),('800000','Up to $800k'),('900000','Up to $900k'),('1000000','Up to $1m')])+'</select></label><label>Sort<select name="sort">'+''.join(option(v,l,sort) for v,l in [('rank','Current rank / group'),('price','Lowest guide'),('commute','Shortest commute'),('reduction','Most recorded reductions')])+'</select></label><label class="check"><input type="checkbox" name="feedback" value="1"'+(' checked' if has else '')+'> Has open feedback</label><button>Apply filters</button></form>')
+ out=[AI.switch('program')+'<div class="heading"><div><h1>'+('Homes matching “'+esc(query)+'”' if query else 'Sold homes' if group=='sold' else 'Ranked homes')+'</h1><p class="muted">'+('Homes from our search that REA now shows as sold, newest sale first, with what we recorded before the sale · ' if group=='sold' else '')+'Captured '+esc(st['current_search_run'][:10])+' · up to $1m · at least 3 bed, 1 bath, 1 car</p></div>'+('<a class="button secondary" href="/buyers?group=ranked">Back to ranked homes</a>' if group=='sold' else '<a class="button secondary shlink" href="/buyers?group=sold">Sold homes ('+str(len(sold))+')</a>')+'</div>'+G.chips(q,show)]
+ out.append('<form class="filters" method="get" action="/buyers"><input type="hidden" name="location" value="'+esc(location)+'"><input type="hidden" name="show" value="'+esc(show)+'"><label>Address or suburb<input name="q" placeholder="e.g. Ermington, Bardia" value="'+esc(query)+'"></label><label>Group<select name="group">'+''.join(option(v,l,group) for v,l in [('ranked','All ranked homes'),('every','Every home (sold too)'),('all','All active homes'),('other','Other active homes')]+[(g,TITLES[g]) for g in ORDER]+[('sold','Sold ('+str(len(sold))+')')])+'</select></label><label>Upper asking price<select name="budget">'+''.join(option(v,l,budget) for v,l in [('','Any guide'),('800000','Up to $800k'),('900000','Up to $900k'),('1000000','Up to $1m')])+'</select></label><label>Sort<select name="sort">'+''.join(option(v,l,sort) for v,l in [('rank','Current rank / group'),('yours','Your rank (every home)'),('price','Lowest guide'),('commute','Shortest commute'),('reduction','Most recorded reductions')])+'</select></label><label class="check"><input type="checkbox" name="feedback" value="1"'+(' checked' if has else '')+'> Has open feedback</label><button>Apply filters</button></form>')
  out.append('<p class="result-count">'+str(total)+' homes</p><form id="cmp" action="/compare" class="cmpbar"><button>Compare ticked homes</button><span class="muted">Tick two to four homes on this page.</span></form>'+G.key()+'<div class="homes">')
- for r in filtered:out.append(G.card(sys.modules[__name__],r,per[r['_key']],True))
+ for r in filtered:out.append(SH.card(sys.modules[__name__],r) if r.get('_sold') else G.card(sys.modules[__name__],r,per[r['_key']],True))
  out.append('</div>'+G.pages(q,total,pg));return page('Ranked homes',''.join(out))
 def note_cards(notes):
  if not notes:return '<p class="muted">No feedback saved yet.</p>'
  return ''.join('<article class="note"><div class="row"><strong>'+esc(n['category'])+'</strong><span class="tag">'+('Resolved' if n['resolved_at'] else 'Open')+'</span></div><p class="muted">'+esc(n['created_at'])+' · #'+str(n['id'])+'</p><p class="pre">'+esc(n['note'])+'</p>'+('<p class="muted">Resolution: '+esc(n['resolution'])+'</p>' if n['resolved_at'] else '')+'</article>' for n in notes)
 def form(k,token,action='property'):
  return '<form method="post" action="/feedback" class="feedbackform"><input type="hidden" name="csrf" value="'+esc(token)+'"><input type="hidden" name="key" value="'+esc(k)+'"><input type="hidden" name="return" value="'+action+'"><label>Feedback type<select name="category">'+''.join(option(s,s,'Needs investigation') for s in STATUS)+'</select></label><label>Your observation or correction<textarea name="note" required maxlength="4000" rows="4" placeholder="e.g. Check whether the 550 m² land size is correct, or why crime was flagged."></textarea></label><button>Save feedback</button><p class="muted">Your note is saved with the property identity, current rank and database review. It does not automatically change the ranking.</p></form>'
+def photos_panel(r):
+ try:return PC.panel(sys.modules[__name__],r)
+ except Exception:return ''
 def safe_listing(r):
  url=r.get('url') or ''
  return url if urlsplit(url).scheme=='https' and urlsplit(url).hostname in ('www.realestate.com.au','realestate.com.au') else ''
 def detail(k,token,saved=False):
- rr,st=data();r=next((x for x in rr if x['_key']==k),None)
+ rr,st=data();r=next((x for x in rr if x['_key']==k),None) or SH.find(sys.modules[__name__],k)
  if not r:return None
+ if r.get('_sold') and not r.get('_report'):return page(r['a'],'<p><a href="/buyers?group=sold">← Back to sold homes</a></p><div class="heading"><div><p class="eyebrow">Sold</p><h1>'+esc(r['a'])+'</h1></div></div>'+SH.panel(sys.modules[__name__],r))
+ sold=bool(r.get('_sold'));A=sys.modules[__name__]
  c=r.get('_curated') or {};z=c.get('analysis') or {};audit=r['_audit'];current=r['_current_analysis']
- out=['<p><a href="/buyers">← Back to properties</a></p><div class="heading"><div><p class="eyebrow">'+esc(badge(r))+' · '+esc(r.get('t'))+'</p><h1>'+esc(r['a'])+'</h1><p class="price">'+esc(guide(r))+'</p><p>'+esc(r.get('facts'))+'</p></div><a class="button secondary" href="'+esc(safe_listing(r))+'" rel="noopener noreferrer" target="_blank">Original listing ↗</a></div>']
+ eyebrow=('Sold · was '+TITLES.get(r['_was'],r['_was'])) if sold else ('Program’s rank ' if r['g'] in('House','Townhouse') else '')+badge(r)+' · '+PR.word(r)+(lambda x:' · '+x if x else '')(__import__('ai_rank').airank(sys.modules[__name__],r))
+ price=('Last asking '+guide(r)+' · '+SH.head(r)) if sold else guide(r)
+ out=['<p><a href="'+('/buyers?group=sold">← Back to sold homes' if sold else '/buyers">← Back to properties')+'</a></p><div class="heading"><div><p class="eyebrow">'+esc(eyebrow)+' · '+esc(r.get('t'))+'</p><h1>'+esc(r['a'])+'</h1><p class="price">'+esc(price)+'</p><p>'+esc(r.get('facts'))+'</p></div><a class="button secondary" href="'+esc(safe_listing(r))+'" rel="noopener noreferrer" target="_blank">Original listing ↗</a></div>']
  if saved:out.append('<div class="callout success" role="status">Feedback saved. It is now in the review inbox.</div>')
- out.append(G.tiles(r)+''.join('<p class="flag">'+esc(a)+'</p>' for a in G.alerts(r))+AI.panel(sys.modules[__name__],r))
+ if sold:out.append(SH.panel(A,r)+G.tiles(r)+AI.panel(A,r))
+ else:out.append(MY.button(sys.modules[__name__],r,token)+MY.panel(sys.modules[__name__],r)+G.tiles(r)+''.join('<p class="flag">'+esc(a)+'</p>' for a in G.alerts(r,sys.modules[__name__]))+AI.panel(sys.modules[__name__],r)+photos_panel(r))
  if z:
-  out.append('<section class="panel"><h2>Buyer assessment</h2><p class="muted">LLM-written review · '+esc(c.get('date'))+(' · matches current stored report' if current else ' · earlier assessment; current data has changed, re-review required')+'</p>')
+  out.append('<section class="panel"><h2>Buyer assessment</h2><p class="muted">LLM-written review · '+esc(c.get('date'))+(' · written before the sale' if sold else ' · matches current stored report' if current else ' · earlier assessment; current data has changed, re-review required')+'</p>')
   for name,label in [('plus','Pros'),('minus','Cons'),('verdict','My view')]:out.append('<div class="judgment"><strong>'+label+'</strong><p>'+esc(z[name])+'</p></div>')
   out.append('</section>')
- else:out.append('<section class="panel"><h2>Recommendation status</h2><p>'+esc(TITLES.get(r['g'],r['g']))+'. No individual LLM assessment is available. '+esc(r.get('warn'))+'</p></section>')
- out.append(HM.mini(sys.modules[__name__],r));out.append(G.FV.panel(sys.modules[__name__],r));out.append(NG.panel(sys.modules[__name__],r,token));out.append(EV.contract(sys.modules[__name__],r,token));out.append(OL.panel(sys.modules[__name__],r));out.append(G.S.panel(sys.modules[__name__],r))
+ else:out.append('<section class="panel"><h2>Recommendation status'+(' before the sale' if sold else '')+'</h2><p>'+esc(TITLES.get(r.get('_was') or r['g'],r.get('_was') or r['g']))+'. '+('The AI’s reading of this home is above. The longer written review (pros, cons, my view) was made for some homes only, and this is not one of them. ' if AI.has_read(sys.modules[__name__],r) else 'No AI reading or written review is available for this home yet. ')+esc(r.get('warn'))+'</p></section>')
+ if sold:out.append(HM.mini(A,r)+G.S.panel(A,r)+EV.contract(A,r,token,forms=False))
+ else:out.append(HM.mini(sys.modules[__name__],r));out.append(G.FV.panel(sys.modules[__name__],r));out.append(NG.panel(sys.modules[__name__],r,token));out.append(ES.panel(sys.modules[__name__],r));out.append(EV.contract(sys.modules[__name__],r,token));out.append(OL.panel(sys.modules[__name__],r));out.append(G.S.panel(sys.modules[__name__],r))
  h=r['_history'];out.append('<section class="panel visual-panel"><div class="row"><h2>Asking-price history</h2>'+V.change(h.get('net_pct'))+'</div>'+V.history(h.get('events',[]))+V.legend()+'<details><summary>Recorded price events</summary>'+cc.history_table(h.get('events',[]))+'</details></section>')
  out.append('<section class="panel"><h2>Property facts</h2><dl class="facts">')
  facts=c.get('facts') if current else None
@@ -198,7 +218,7 @@ def detail(k,token,saved=False):
  out.append('<details><summary>Source evidence and additional checks</summary><dl class="facts evidence">')
  for label,value in r['data']:
   out.append('<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>')
- out.append('</dl></details></section><section class="panel" id="feedback"><h2>Tell us what needs fixing</h2>'+form(k,token)+ '<h3>Saved feedback</h3>'+note_cards(feedback_rows(k))+'</section>')
+ out.append('</dl></details></section><section class="panel" id="feedback"><h2>'+('Saved feedback' if sold else 'Tell us what needs fixing')+'</h2>'+('' if sold else form(k,token)+'<h3>Saved feedback</h3>')+note_cards(feedback_rows(k))+'</section>')
  return page(r['a'],''.join(out))
 def inbox(token,saved=False):
  notes=feedback_rows();rr,st=data();keys={r['_key'] for r in rr}
@@ -215,7 +235,7 @@ class Handler(BaseHTTPRequestHandler):
  def hosts(self):return tuple(f'{h}:{self.server.server_port}' for h in ('127.0.0.1','localhost',*filter(None,os.environ.get('PREVIEW_HOSTS','').split(','))))
  def allowed(self):return self.headers.get('Host','') in self.hosts()
  def send(self,code,body,typ='text/html; charset=utf-8'):
-  b=body.encode() if isinstance(body,str) else body;self.send_response(code);self.send_header('Content-Type',typ);self.send_header('Content-Length',str(len(b)));self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Referrer-Policy','no-referrer');self.send_header('Content-Security-Policy',"default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data: https://maps.six.nsw.gov.au; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");self.end_headers();self.wfile.write(b)
+  b=body.encode() if isinstance(body,str) else body;self.send_response(code);self.send_header('Content-Type',typ);self.send_header('Content-Length',str(len(b)));self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Referrer-Policy','same-origin');self.send_header('Content-Security-Policy',"default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data: https://maps.six.nsw.gov.au; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");self.end_headers();self.wfile.write(b)
  def do_GET(self):
   if not self.allowed():return self.send(403,'Invalid local host','text/plain')
   u=urlsplit(self.path);q=parse_qs(u.query)
@@ -226,11 +246,21 @@ class Handler(BaseHTTPRequestHandler):
    if u.path=='/health':
     rr,st=data();return self.send(200,json.dumps({'ok':True,'inventory':st['current_search_run'],'active':sum(r['g']!='Under offer' for r in rr),'total':len(rr),'ranked':sum(r['g'] in ('House','Townhouse') for r in rr),'written_current':sum(bool(r['_current_analysis'] and (r.get('_curated') or {}).get('analysis')) for r in rr),'feedback':len(feedback_rows())}),'application/json')
    if u.path=='/buyers' or (u.path=='/' and q):return self.send(200,landing(q))
+   if u.path=='/contracts':return self.send(200,CW.page(sys.modules[__name__],TOKEN))
+   if u.path=='/contract-pdf':
+    d=CW.C.get(int(q.get('id',['0'])[0]));p=CW.C.path_for(d)
+    return self.send(200,p.read_bytes(),'application/pdf') if p else self.send(404,'PDF not found','text/plain')
    if u.path=='/property':
     res=detail(q.get('key',[''])[0],TOKEN,'saved' in q);return self.send(200 if res else 404,res or page('Not found','<h1>Property not found</h1>'))
    if u.path=='/map':return self.send(200,HM.render(sys.modules[__name__],q))
    if u.path in ('/vendor/leaflet.js','/vendor/leaflet.css','/real-map.js'):return self.send(200,(HERE/u.path[1:]).read_bytes(),('text/css' if u.path.endswith('.css') else 'application/javascript')+'; charset=utf-8')
-   if u.path=='/ai':return self.send(200,AI.page(sys.modules[__name__]))
+   if u.path=='/ai':
+    res=AI.page(sys.modules[__name__],TOKEN,q.get('run',[None])[0]);return self.send(200 if res else 404,res or page('Not found','<h1>Report not found</h1>'))
+   if u.path=='/estimates':return self.send(200,ES.page(sys.modules[__name__]))
+   if u.path=='/changes':
+    import dailychanges as DC
+    return self.send(200,DC.page(sys.modules[__name__]))
+   if u.path=='/mine':return self.send(200,MY.page(sys.modules[__name__]))
    if u.path=='/compare':return self.send(200,G.S.compare(sys.modules[__name__],q))
    if u.path=='/auctions':return self.send(200,EV.page(sys.modules[__name__]))
    if u.path=='/feedback':return self.send(200,inbox(TOKEN,'saved' in q))
@@ -240,23 +270,34 @@ class Handler(BaseHTTPRequestHandler):
    self.send(404,page('Not found','<h1>Not found</h1>'))
   except Exception as e:self.log_error('%s',type(e).__name__);self.send(503,page('Data temporarily unavailable','<h1>Data temporarily unavailable</h1><p>Current report and database may be refreshing. Please reload after the next successful publication.</p>'))
  def do_POST(self):
-  if not self.allowed() or self.path not in ('/feedback','/auction-result','/contract-finding'):return self.send(403,'Forbidden','text/plain')
+  if not self.allowed() or self.path not in ('/feedback','/auction-result','/contract-finding','/ai-run','/follow','/criteria-change','/schedule-change','/contract-upload'):return self.send(403,'Forbidden','text/plain')  # 16 Dec 2026: the two Save forms were missing here, so every save got Forbidden
   origin=self.headers.get('Origin')
-  if origin and origin not in tuple('http://'+h for h in self.hosts()):return self.send(403,'Forbidden','text/plain')
+  # 16 Dec 2026: pages used Referrer-Policy no-referrer, so browsers sent "Origin: null" on every form and all posts got 403. Policy is now same-origin; log any refused origin.
+  if origin and origin not in tuple('http://'+h for h in self.hosts()):self.log_error('refused post origin %r host %r',origin[:120],self.headers.get('Host','')[:120]);return self.send(403,'Forbidden','text/plain')
   try:
+   if self.path=='/contract-upload':
+    loc=CW.upload(sys.modules[__name__],self,TOKEN);self.send_response(303);self.send_header('Location',loc);self.end_headers();return
    n=int(self.headers.get('Content-Length','0'))
    if n<=0 or n>20000:raise ValueError('Invalid feedback size')
    if not self.headers.get('Content-Type','').startswith('application/x-www-form-urlencoded'):raise ValueError('Invalid content type')
    p=parse_qs(self.rfile.read(n).decode());v=lambda k:p.get(k,[''])[0]
    if not secrets.compare_digest(v('csrf'),TOKEN):return self.send(403,'Invalid form token','text/plain')
+   if self.path=='/ai-run':
+    if not AI.RV.running():AI.RV.start('asked')
+    self.send_response(303);self.send_header('Location','/ai');self.end_headers();return
    if self.path=='/criteria-change':
-    try:msg=cc.CP.C.save(cc.CP.form_values(p),v('digest'),v('confirm'));return self.send(200,cc.CP.render(cc,TOKEN,msg))
+    try:
+     if os.environ.get('HOME_HUNTER_READ_ONLY')=='1':raise ValueError('This copy is read-only. Change the search criteria on the main site.')
+     msg=cc.CP.C.save(cc.CP.form_values(p),v('digest'),v('confirm'));return self.send(200,cc.CP.render(cc,TOKEN,msg))
     except (ValueError,RuntimeError,OSError) as e:return self.send(400,page('Criteria not changed','<h1>Search criteria not saved</h1><p>'+esc(e)+'</p><p><a href="/criteria">Return to criteria</a></p>'))
    if self.path=='/schedule-change':
     try:msg=cc.scheduler.apply(v('job'),v('time'),p.get('day',[]),v('digest'),v('confirm'));return self.send(200,cc.schedules(TOKEN,msg))
     except (ValueError,RuntimeError,OSError) as e:return self.send(400,page('Schedule not changed','<h1>Schedule change not completed</h1><p>'+esc(e)+'</p><p><a href="/schedules">Return to schedules</a></p>'))
    k=v('key');rr,st=data();r=next((x for x in rr if x['_key']==k),None)
    if not r and k!='__general__':raise ValueError('Property not found')
+   if self.path=='/follow':
+    if not r:raise ValueError('Property not found')
+    MY.follow(sys.modules[__name__],r,v('on')=='1');self.send_response(303);self.send_header('Location',propurl(k));self.end_headers();return
    if self.path in ('/auction-result','/contract-finding'):
     if not r:raise ValueError('Property not found')
     if self.path=='/auction-result':EV.add_auction(sys.modules[__name__],r,v('day'),v('outcome'),v('source'),v('url'),v('note'))
@@ -277,6 +318,8 @@ def main():
   with closing(connect_feedback()) as c,c:
    n=c.execute('update feedback set resolved_at=?, resolution=? where id=? and resolved_at is null',(datetime.datetime.now().astimezone().isoformat(timespec='seconds'),a.resolution.strip(),a.resolve)).rowcount
   print('resolved',n);return
+ if os.environ.get('AI_AUTO')=='1':threading.Thread(target=AI.RV.watch,daemon=True).start()
  rr,st=data();print('Ready:',len(rr),'properties',flush=True)
+ threading.Thread(target=ES.keeper,args=(sys.modules[__name__],),daemon=True).start()
  ThreadingHTTPServer(('127.0.0.1',a.port),Handler).serve_forever()
 if __name__=='__main__':main()

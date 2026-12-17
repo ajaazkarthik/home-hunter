@@ -14,6 +14,12 @@ Steps, each in its own process with a time cap:
              (owner policy + negotiation screens, condition checks, crime, schools, price history, PSI sales,
              market_context: days on market, guide changes, VG suburb sales, worth check, outgoings, negotiation room).
              Output: reports/housing_reviews/<id>/index.html and reports/housing_review_current.html.
+  6 descriptions  each new home's REA description, read once (owner 14 Dec)
+  7 sold     owner 16 Dec ('Add the sold step', then 'search that as house alone individually'): each home that left
+             the search (priced in an earlier run, missing now) gets its own REA listing page opened once in the signed-in
+             Brave. Sold on the page -> sold price (or price withheld) and date; removed -> 'not listed'; still for sale ->
+             checked again next run (twice_weekly/rea_sold.py -> monitor_left_search_checks, monitor_tracked_home_sold
+             and the existing monitor_liquidity_sale_evidence). Max 70 pages. Optional: never fails the run.
 This collector is intake only (13 Dec 2026 owner rule): it never builds its own report or enrichment.
 Individual REA listing pages are NOT read here (owner paused bulk page reads on 13 Dec; AGENTS.md: no bulk portal crawling).
 The weekly saved-list job (com.priya.nsw-first-home-hunter, Mon 07:35) is untouched. Both use Brave and the
@@ -37,14 +43,22 @@ STEPS = [('area', ['twice_weekly/area.py'], 45 * 60), ('crime', ['twice_weekly/c
          ('review', ['twice_weekly/framework_bridge.py', 'review'], 60 * 60),
          # owner 14 Dec: copy each new home's REA description once (max 40 pages), then re-review if any came in
          ('descriptions', ['brave_active_description_backfill.py', '--mode', 'new'], 70 * 60),
+         # owner 16 Dec: open each home that left the search once (max 70) and record sold / not listed / still listed
+         ('sold', ['twice_weekly/rea_sold.py'], 30 * 60),
          ('recent_sales', ['recent_sales_agent.py'], 5 * 60),
          ('family_review', ['home_review_agent.py', '--after-search'], 20 * 60),
          ('recommendation_snapshot', ['recommendation_outcome_agent.py', 'capture'], 5 * 60),
          ('property_quality_audit', ['property_quality_auditor.py', 'run'], 5 * 60),
          ('market_liquidity', ['market_liquidity_agent.py'], 5 * 60),
          ('recommendation_outcomes', ['recommendation_outcome_agent.py', 'update'], 5 * 60),
-         ('outcome_audit', ['property_quality_auditor.py', 'performance'], 5 * 60)]
-BRAVE_STEPS = {'search', 'descriptions'}
+         ('outcome_audit', ['property_quality_auditor.py', 'performance'], 5 * 60),
+         # owner 17 Dec: save the Daily changes count as soon as the search ends (always exits 0)
+         ('daily_changes', ['twice_weekly/daily_changes_record.py'], 5 * 60),
+         # owner 17 Dec ("Add it with the fix"): save the photos of the short list only (My homes + AI picks, max 20),
+         # each listing page once per listing id, then an AI photo check in the background; optional, always exits 0
+         ('photos', ['twice_weekly/listing_photos.py', '--max', '20'], 40 * 60)]
+BRAVE_STEPS = {'search', 'descriptions', 'sold', 'photos'}
+SOFT_STEPS = {'sold', 'photos'}  # optional: never sets ok=False or stops the run
 
 def now():
     return datetime.datetime.now(TZ)
@@ -130,6 +144,20 @@ def main():
         if name in ('recent_sales', 'family_review', 'recommendation_snapshot', 'property_quality_audit', 'market_liquidity', 'recommendation_outcomes', 'outcome_audit') and not ok:
             run['steps'].append({'step': name, 'status': 'SKIPPED_INCOMPLETE_INPUT'})
             continue
+        if name in SOFT_STEPS:
+            if allowed is None:
+                allowed, why = brave_control_allowed()
+            if not allowed or weekly_is_running():
+                run['steps'].append({'step': name, 'status': 'SKIPPED_BRAVE_NOT_FREE', 'optional': True})
+                continue
+            t0 = time.time()
+            print(f'STEP {name} start {now():%H:%M:%S}', flush=True)
+            try:
+                status = run_step(args, cap)
+            except Exception as e:
+                status = 'ERROR_' + type(e).__name__
+            run['steps'].append({'step': name, 'status': status, 'seconds': round(time.time() - t0), 'optional': True})
+            continue
         if name in BRAVE_STEPS and allowed is None:
             allowed, why = brave_control_allowed()
             if not allowed:
@@ -165,7 +193,7 @@ def main():
             if name == 'search':
                 break
     if not ok:
-        (DATA / 'run_notice.txt').write_text('Incomplete run '+run['started']+' — '+', '.join(x['step']+' '+x['status'] for x in run['steps'] if x['status']!='OK'))
+        (DATA / 'run_notice.txt').write_text('Incomplete run '+run['started']+' — '+', '.join(x['step']+' '+x['status'] for x in run['steps'] if x['status']!='OK' and not x.get('optional')))
     run['finished'] = now().isoformat(timespec='seconds')
     run['ok'] = ok
     with LOG.open('a') as f:

@@ -4,10 +4,11 @@ import datetime as dt,sys
 from contextlib import closing
 from html import escape as E
 import seller as SP
+import contract_web as CW
 OUT={'sold':'Sold at auction','sold_before':'Sold before auction','passed_in':'Passed in','no_bids':'Passed in with no bids','withdrawn':'Auction cancelled','postponed':'Auction moved'}
 SRC={'published':'Published result page','attended':'I was at the auction','agent':'The agent told me','other':'Someone else told me'}
-TOPIC=['Flood','Drainage','Bushfire','Strata','Easement','Finance','Deposit','Settlement','Repairs','Other']
-LEVEL={'hold':'Do not buy until cleared','check':'Ask the solicitor','ok':'No problem found'}
+TOPIC=['Title','Possession','Rent','Flood','Drainage','Bushfire','Strata','Easement','Finance','Deposit','Settlement','Repairs','Other']
+LEVEL={'hold':'Do not buy until cleared','check':'Ask the solicitor','ok':'No issue found in the cited scope'}
 def init(c):
  c.executescript('''CREATE TABLE IF NOT EXISTS auction_results(id INTEGER PRIMARY KEY,property_key TEXT NOT NULL,address TEXT NOT NULL,auction_date TEXT NOT NULL,outcome TEXT NOT NULL,source TEXT NOT NULL,url TEXT,note TEXT,recorded_at TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS contract_findings(id INTEGER PRIMARY KEY,property_key TEXT NOT NULL,address TEXT NOT NULL,topic TEXT NOT NULL,level TEXT NOT NULL,pages TEXT NOT NULL,finding TEXT NOT NULL,wording TEXT,document TEXT,recorded_at TEXT NOT NULL);
@@ -39,14 +40,17 @@ def latest(A,k):
 def opt(d):return ''.join(f'<option value="{E(k)}">{E(v)}</option>' for k,v in d.items())
 def auction_form(r,token):
  return f'<details class="addev"><summary>Add an auction result</summary><form method="post" action="/auction-result" class="feedbackform"><input type="hidden" name="csrf" value="{E(token)}"><input type="hidden" name="key" value="{E(r["_key"])}"><label>Auction date<input type="date" name="day" required></label><label>Result<select name="outcome">{opt(OUT)}</select></label><label>Where did this come from?<select name="source">{opt(SRC)}</select></label><label>Link to the result, if published<input type="url" name="url" maxlength="500"></label><label>Note<input name="note" maxlength="1000"></label><button type="submit">Save result</button></form></details>'
-def contract(A,r,token):
+def contract(A,r,token,forms=True):
+ """forms=False (sold homes): show saved findings and documents, no forms."""
  v=rows(A,'contract_findings',r['_key']);o='<section class="panel" id="contract"><h2>What the contract says</h2>'
  if v:
-  o+=f'<p class="muted">From {E(v[-1]["document"] or "the sale contract")}. A solicitor should confirm these points.</p>'
+  o+=f'<p class="muted">Page-linked findings from the saved documents. A solicitor should confirm these points; the cited checks do not establish legal clearance.</p>'
   for l in LEVEL:
    z=[x for x in v if x['level']==l]
-   if z:o+=f'<h3>{E(LEVEL[l])}</h3>'+''.join(f'<article class="finding f-{l}"><h4>{E(x["topic"])} <small>page{"s" if len(x["pages"].split())>1 else ""} {E(x["pages"])}</small></h4><p>{E(x["finding"])}</p>'+(f'<blockquote>{E(x["wording"])}</blockquote>' if x['wording'] else '')+'</article>' for x in z)
- else:o+='<p>No contract has been read for this home. Ask the agent for one when you inspect it.</p>'
+   if z:o+=f'<h3>{E(LEVEL[l])}</h3>'+''.join(f'<article class="finding f-{l}"><h4>{E(x["topic"])} <small>{CW.finding_link(A,x)}</small></h4><p>{E(x["finding"])}</p>'+(f'<blockquote>{E(x["wording"])}</blockquote>' if x['wording'] else '')+'</article>' for x in z)
+ else:o+='<p>No page-cited findings saved yet. A PDF may already be archived below.</p>'
+ o+=CW.panel(A,r,token,forms)
+ if not forms:return o+'</section>'
  return o+f'<details class="addev"><summary>Add a contract finding</summary><form method="post" action="/contract-finding" class="feedbackform"><input type="hidden" name="csrf" value="{E(token)}"><input type="hidden" name="key" value="{E(r["_key"])}"><label>Topic<select name="topic">{opt({t:t for t in TOPIC})}</select></label><label>What it means<select name="level">{opt(LEVEL)}</select></label><label>Page<input name="pages" required maxlength="60"></label><label>In plain words<textarea name="finding" required maxlength="1500"></textarea></label><label>Exact wording, if useful<textarea name="wording" maxlength="600"></textarea></label><label>Document name<input name="document" maxlength="200"></label><button type="submit">Save finding</button></form></details></section>'
 def auctions(A,today=None):
  """Auctions named in saved adverts, split into ones that need a result and ones still to come."""

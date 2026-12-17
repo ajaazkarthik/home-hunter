@@ -177,7 +177,11 @@ def compare(A,q):
  rr,st=A.data();ks=list(dict.fromkeys(q.get('key',[])))[:4];hs=[r for k in ks for r in rr if r['_key']==k]
  if len(hs)<2:return A.page('Compare','<h1>Compare homes</h1><section class="panel"><p>Tick Compare on two to four homes, then select "Compare ticked homes".</p><a class="button" href="/buyers">Choose homes</a></section>')
  sg=[G.signals(r) for r in hs];row=lambda n,c:'<tr><th scope="row">'+n+'</th>'+''.join('<td>'+x+'</td>' for x in c)+'</tr>'
- b='<div class="heading"><h1>Compare homes</h1><a class="button secondary" href="/buyers">Choose other homes</a></div><div class="table-scroll"><table class="cmp"><thead><tr><td></td>'+''.join('<th scope="col"><a href="'+E(A.propurl(r['_key']))+'">'+E(G.where(r)[1])+'</a><small>'+E(G.where(r)[0])+' · '+E(A.badge(r))+'</small></th>' for r in hs)+'</tr></thead><tbody>'
+ b='<div class="heading"><h1>Compare homes</h1><a class="button secondary" href="/buyers">Choose other homes</a></div><div class="table-scroll"><table class="cmp"><thead><tr><td></td>'+''.join('<th scope="col"><a href="'+E(A.propurl(r['_key']))+'">'+E(G.where(r)[1])+'</a><small>'+E(G.where(r)[0])+'</small></th>' for r in hs)+'</tr></thead><tbody>'
+ import ai_rank as AI
+ V=[AI.brief(A,r) for r in hs]
+ b+=row('AI rank',['<strong>'+E(AI.airank(A,r) or 'No AI rank')+'</strong>' for r in hs])+row('Your rank',[E(A.PR.word(r)) for r in hs])+row('Program’s rank',[E(('Program’s rank ' if r['g'] in('House','Townhouse') else '')+A.badge(r)) for r in hs])
+ b+=row('AI verdict',['<strong>'+E(h)+'</strong>'+(f'<small>{E(w)}</small>' if w else '')+(f'<small>Main worry: {E(m)}</small>' if m else '')+(f'<span class="flag">{E(f)}</span>' if f else '') for h,w,m,f in V])
  b+=row('Asking',['<strong>'+E(G.span(r))+'</strong>' for r in hs])+row('Last sold',[line(A,r) for r in hs])
  for i in range(len(sg[0])):b+=row(sg[0][i][0],[f'<span class="sig {s[i][1]}"><i></i> <strong>{E(s[i][2])}</strong> <em>{E(G.mark(s[i][0],s[i][1],s[i][3])) if s[i][2]!="Unknown" else ""}</em></span><small>{E(s[i][3].split(" | ")[0])}</small>' for s in sg])
  b+=row('Bed / bath / car',[E(' / '.join(str(x if x is not None else '–') for x in r['b'])) for r in hs])

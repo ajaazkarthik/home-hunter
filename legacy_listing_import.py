@@ -51,7 +51,7 @@ def normalize(node,source,observed):
     full=' '.join(full.split())
     if not re.fullmatch(r'.{4,125},\s*[^,]+\s+NSW\s+\d{4}',full,re.I):return None
     status=str(r.get('status') or r.get('listingStatus') or '').casefold()
-    if re.search(r'sold|withdrawn|under.offer|under.contract|off.market|leased|(?<!cur)rent',status+' '+str(r.get('listingType') or '').casefold()):return None
+    if re.search(r'sold|withdrawn|under.offer|under.contract|off.market|leased|rent',status+' '+str(r.get('listingType') or '').casefold()):return None
     url=r.get('listingUrl') or r.get('url') or r.get('canonicalUrl') or node.get('url') or ''
     host='www.domain.com.au' if source=='domain' else 'www.realestate.com.au'
     if url.startswith('/'):url='https://'+host+url

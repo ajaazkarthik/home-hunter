@@ -11,7 +11,10 @@ def plan_name(r):
  z=field(r,'Mapped zoning at address point').split(' · ');return z[1] if len(z)>2 else ''
 def flood(r,findings=()):
  """(answer, short text, detail). 'clear' needs a map that covers the home's council. A saved contract finding comes first."""
- if any(x['topic']=='Flood' and x['level']=='hold' for x in findings):return 'hit','In flood area','the contract says so'
+ f=[x for x in findings if x['topic']=='Flood' and x['level']=='hold']
+ if f:
+  if all('not a confirmation of 9.1' in str(x.get('finding','')) for x in f):return 'hit','Flood controls (PMF)','the planning certificate identifies wider flood controls; 9.1 is not confirmed'
+  return 'hit','In flood area','the contract says so'
  m=SCREEN.match(field(r,'Map screening'));a=m[1] if m else 'unknown';p=plan_name(r)
  if a=='hit':return 'hit','On flood map','the official map marks this point'
  if a!='no point hit':return 'unknown','Not checked','the map check did not finish'

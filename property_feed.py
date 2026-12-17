@@ -317,6 +317,7 @@ def build():
                         "Email alerts are previews of new-to-market homes, not every current listing, and owner account search criteria may be wrong",
                         "No unattended Gmail OAuth ingestion on Mac; connector-assisted import must be refreshed through authorised Gmail connection",
                         "Legal title, on-market status, current guide, flood/schools/strata and AM/PM peak travel require address checks"]}
+ DATA.joinpath("property_first_candidates.json").write_text(json.dumps({"summary":summary,"rows":rows},indent=2)+"\n",encoding="utf8")
  return rows,summary
 def render(rows,meta):
  css="body{font-family:system-ui,-apple-system,sans-serif;color:#253241;background:#f5f7fa;max-width:1500px;margin:0 auto;padding:24px}header,section{background:white;border:1px solid #e1e5ed;border-radius:10px;padding:18px;margin-bottom:18px}h1{font-size:24px}h2{font-size:18px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid #ebedf2;text-align:left;vertical-align:top;padding:8px;min-width:70px}th{background:#f6f8fa}a{color:#245cb4}.muted{color:#546271;font-size:13px}.chip{display:inline-block;margin:5px;padding:9px;background:#f1f4f7;border-radius:6px}.status{font-size:12px;max-width:210px}.risk{font-size:12px;max-width:350px;white-space:normal}.warning{border-left:3px solid #b77d14;background:#fffaf0;padding:10px}.tip{font-size:12px;color:#526276}"
@@ -362,7 +363,6 @@ def render(rows,meta):
  print("PROPERTY_FIRST_REPORT",REPORT,len(rows),"property references")
 def main():
  rows,meta=build()
- DATA.joinpath("property_first_candidates.json").write_text(json.dumps({"summary":meta,"rows":rows},indent=2)+"\n",encoding="utf8")
  render(rows,meta)
  print("PROPERTY_FIRST_COUNTS",json.dumps(meta["class_counts"],indent=2))
 if __name__=="__main__":main()

@@ -32,7 +32,7 @@ def assess(e):
  elif any(v<m for v,m in zip(layout,(3,1,1))):hard.append('Below 3/1/1 minimum')
  elif layout[1]>=2:positive.append('Advertised two or more bathrooms')
  test('layout','observed' if all(finite(v) for v in layout) else 'unknown',layout,ref)
- trip=e['commute'];limit=60 if kind=='townhouse' else 90
+ trip=e['commute'];limit=90  # 90 min for a house or a townhouse (his 16 Dec words)
  if isinstance(trip,list) and len(trip)==2 and all(finite(v) and v>0 for v in trip):
   if max(trip)>limit:hard.append('Commute exceeds category limit')
   elif max(trip)<=limit-15:positive.append('Commute has at least 15 min headroom')
